@@ -1146,19 +1146,37 @@ const VERBS=[
   {id:'ecrire',inf:'écrire',pt:'escrever',pres:['écris','écris','écrit','écrivons','écrivez','écrivent'],nousPres:'écrivons',futStem:'écrir',pp:'écrit',aux:'avoir'},
   {id:'lire',inf:'lire',pt:'ler',pres:['lis','lis','lit','lisons','lisez','lisent'],nousPres:'lisons',futStem:'lir',pp:'lu',aux:'avoir'},
   {id:'connaitre',inf:'connaître',pt:'conhecer',pres:['connais','connais','connaît','connaissons','connaissez','connaissent'],nousPres:'connaissons',futStem:'connaîtr',pp:'connu',aux:'avoir'},
-  {id:'repondre',inf:'répondre',pt:'responder',pres:['réponds','réponds','répond','répondons','répondez','répondent'],nousPres:'répondons',futStem:'répondr',pp:'répondu',aux:'avoir'}
+  {id:'repondre',inf:'répondre',pt:'responder',pres:['réponds','réponds','répond','répondons','répondez','répondent'],nousPres:'répondons',futStem:'répondr',pp:'répondu',aux:'avoir'},
+  {id:'rester',inf:'rester',pt:'ficar',pres:['reste','restes','reste','restons','restez','restent'],nousPres:'restons',futStem:'rester',pp:'resté',aux:'être'},
+  {id:'jouer',inf:'jouer',pt:'jogar / brincar',pres:['joue','joues','joue','jouons','jouez','jouent'],nousPres:'jouons',futStem:'jouer',pp:'joué',aux:'avoir'},
+  {id:'dormir',inf:'dormir',pt:'dormir',pres:['dors','dors','dort','dormons','dormez','dorment'],nousPres:'dormons',futStem:'dormir',pp:'dormi',aux:'avoir'},
+  {id:'ramasser',inf:'ramasser',pt:'apanhar / recolher',pres:['ramasse','ramasses','ramasse','ramassons','ramassez','ramassent'],nousPres:'ramassons',futStem:'ramasser',pp:'ramassé',aux:'avoir'},
+  {id:'acheter',inf:'acheter',pt:'comprar',pres:['achète','achètes','achète','achetons','achetez','achètent'],nousPres:'achetons',futStem:'achèter',pp:'acheté',aux:'avoir'},
+  {id:'appeler',inf:'appeler',pt:'chamar',pres:['appelle','appelles','appelle','appelons','appelez','appellent'],nousPres:'appelons',futStem:'appeller',pp:'appelé',aux:'avoir'},
+  {id:'payer',inf:'payer',pt:'pagar',pres:['paie','paies','paie','payons','payez','paient'],nousPres:'payons',futStem:'paier',pp:'payé',aux:'avoir'},
+  {id:'entendre',inf:'entendre',pt:'ouvir',pres:['entends','entends','entend','entendons','entendez','entendent'],nousPres:'entendons',futStem:'entendr',pp:'entendu',aux:'avoir'},
+  {id:'perdre',inf:'perdre',pt:'perder',pres:['perds','perds','perd','perdons','perdez','perdent'],nousPres:'perdons',futStem:'perdr',pp:'perdu',aux:'avoir'},
+  {id:'ouvrir',inf:'ouvrir',pt:'abrir',pres:['ouvre','ouvres','ouvre','ouvrons','ouvrez','ouvrent'],nousPres:'ouvrons',futStem:'ouvrir',pp:'ouvert',aux:'avoir'},
+  {id:'courir',inf:'courir',pt:'correr',pres:['cours','cours','court','courons','courez','courent'],nousPres:'courons',futStem:'courr',pp:'couru',aux:'avoir'},
+  {id:'rentrer',inf:'rentrer',pt:'voltar / regressar a casa',pres:['rentre','rentres','rentre','rentrons','rentrez','rentrent'],nousPres:'rentrons',futStem:'rentrer',pp:'rentré',aux:'être'},
+  {id:'regarder',inf:'regarder',pt:'olhar / ver',pres:['regarde','regardes','regarde','regardons','regardez','regardent'],nousPres:'regardons',futStem:'regarder',pp:'regardé',aux:'avoir'},
+  {id:'ecouter',inf:'écouter',pt:'ouvir / escutar',pres:['écoute','écoutes','écoute','écoutons','écoutez','écoutent'],nousPres:'écoutons',futStem:'écouter',pp:'écouté',aux:'avoir'},
+  {id:'chercher',inf:'chercher',pt:'procurar',pres:['cherche','cherches','cherche','cherchons','cherchez','cherchent'],nousPres:'cherchons',futStem:'chercher',pp:'cherché',aux:'avoir'},
+  {id:'trouver',inf:'trouver',pt:'encontrar',pres:['trouve','trouves','trouve','trouvons','trouvez','trouvent'],nousPres:'trouvons',futStem:'trouver',pp:'trouvé',aux:'avoir'}
 ];
 const PRON=['je','tu','il/elle','nous','vous','ils/elles'];
 const TENSES=[
   {id:'present',label:'Présent'},
   {id:'passe',label:'Passé composé'},
   {id:'imparfait',label:'Imparfait'},
+  {id:'futurproche',label:'Futur proche'},
   {id:'futur',label:'Futur simple'},
   {id:'cond',label:'Conditionnel'}
 ];
 const IMP_END=['ais','ais','ait','ions','iez','aient'];
 const FUT_END=['ai','as','a','ons','ez','ont'];
 const AUX={avoir:['ai','as','a','avons','avez','ont'],'être':['suis','es','est','sommes','êtes','sont']};
+const ALLER=['vais','vas','va','allons','allez','vont'];
 function conj(V,tense){
   const out=[];
   for(let i=0;i<6;i++){
@@ -1172,6 +1190,7 @@ function conj(V,tense){
     else if(tense==='futur'){out.push(V.futStem+FUT_END[i]);}
     else if(tense==='cond'){out.push(V.futStem+IMP_END[i]);}
     else if(tense==='passe'){out.push(AUX[V.aux][i]+' '+V.pp);}
+    else if(tense==='futurproche'){out.push(ALLER[i]+' '+V.inf);}
   }
   return out;
 }
