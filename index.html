@@ -1109,6 +1109,55 @@ const LESSONS=[
       {type:'choice',q:'ao lado da cozinha → à côté ___ cuisine',opts:['de la','du'],a:'de la'},
       {type:'choice',q:'Há um cão no jardim →',opts:['Il y a un chien dans le jardin','Il a un chien dans le jardin'],a:'Il y a un chien dans le jardin'}
     ]
+  },
+  {
+    id:'L23',title:'Le subjonctif',sub:'the mood of will, emotion & doubt — your biggest PT advantage',
+    html:`
+      <div class="rule"><h4>The rule</h4>
+        <p>The subjunctive is a <b>mood</b>, not a tense. It appears after <b>que</b> when the main clause expresses will, necessity, emotion, doubt or possibility — things wanted or felt, not stated as fact.</p>
+        <p><b>Formation:</b> take the <b>ils</b> present form, drop <b>-ent</b>, add <b>-e, -es, -e, -ions, -iez, -ent</b>. The nous/vous forms look like the imparfait.</p>
+        <table class="conjtab">
+          <tr><td>aimer</td><td>que j'<span class="fr">aime</span> · que nous <span class="fr">aimions</span></td></tr>
+          <tr><td>finir</td><td>que je <span class="fr">finisse</span> · que nous <span class="fr">finissions</span></td></tr>
+          <tr><td>attendre</td><td>que j'<span class="fr">attende</span> · que nous <span class="fr">attendions</span></td></tr>
+        </table>
+      </div>
+      <div class="pt-contrast"><span class="lab">le pont · your biggest advantage of all</span>
+        Portuguese has a living subjunctive (o conjuntivo) and uses it in almost exactly the same places French does. The triggers line up one-to-one — English speakers fight this for years; you already have the instinct, so trust it.
+        <div class="ex"><span class="fr">Il faut que tu viennes.</span> = É preciso que <span class="pt">venhas</span>. &nbsp;·&nbsp; <span class="fr">Je veux qu'il parte.</span> = Quero que <span class="pt">parta</span>.</div></div>
+      <div class="rule"><h4>Irregular stems — memorise these</h4>
+        <table class="conjtab">
+          <tr><td>être</td><td>sois, sois, soit, soyons, soyez, soient</td></tr>
+          <tr><td>avoir</td><td>aie, aies, ait, ayons, ayez, aient</td></tr>
+          <tr><td>aller</td><td>aille, ailles, aille, allions, alliez, aillent</td></tr>
+          <tr><td>faire</td><td>fasse, fasses, fasse, fassions, fassiez, fassent</td></tr>
+          <tr><td>pouvoir</td><td>puisse …</td></tr>
+          <tr><td>savoir</td><td>sache …</td></tr>
+          <tr><td>vouloir</td><td>veuille … voulions, vouliez, veuillent</td></tr>
+          <tr><td>valoir</td><td>vaille … (il vaut mieux que)</td></tr>
+          <tr><td>falloir</td><td>qu'il <span class="fr">faille</span> — 3rd person singular only</td></tr>
+          <tr><td>pleuvoir</td><td>qu'il <span class="fr">pleuve</span> — 3rd person singular only</td></tr>
+        </table>
+      </div>
+      <div class="rule"><h4>What triggers it</h4>
+        <p><b>Will / necessity:</b> il faut que · je veux que · il est nécessaire que</p>
+        <p><b>Emotion:</b> je suis content(e) que · j'ai peur que · c'est dommage que</p>
+        <p><b>Doubt / denial:</b> je ne pense pas que · je ne crois pas que · il est possible que</p>
+        <p><b>Conjunctions:</b> avant que · bien que · pour que · à moins que · jusqu'à ce que · pourvu que · sans que</p>
+      </div>
+      <div class="pt-contrast faux"><span class="lab">piège · these take the INDICATIVE</span>
+        A clause that states a fact stays in the indicative: <b>parce que, pendant que, après que, puisque, quand</b>. And the Portuguese trap: <b>j'espère que</b> takes the <b>indicative</b> in French (j'espère que tu <b>viens</b>), even though PT "espero que" uses the conjuntivo. Likewise penser/croire when affirmative: je pense qu'il <b>est</b> là.</div>
+    `,
+    drills:[
+      {type:'type',q:"é preciso que faças → il faut que tu ___ (faire)",a:'fasses'},
+      {type:'type',q:"quero que venhas → je veux que tu ___ (venir)",a:'viennes'},
+      {type:'choice',q:'Which one triggers the subjunctive?',opts:['il faut que','parce que'],a:'il faut que'},
+      {type:'type',q:"antes que saias → avant que tu ___ (sortir)",a:'sortes'},
+      {type:'type',q:"não penso que ele esteja lá → je ne pense pas qu'il ___ là (être)",a:'soit'},
+      {type:'type',q:"é bom que tenhas → il est bon que tu ___ (avoir)",a:'aies'},
+      {type:'choice',q:'Which takes the INDICATIVE, not the subjunctive?',opts:['parce que','bien que'],a:'parce que'},
+      {type:'type',q:"para que possas → pour que tu ___ (pouvoir)",a:'puisses'}
+    ]
   }
 ];
 
@@ -1117,10 +1166,10 @@ const LESSONS=[
 // pres = present (verb part only); nousPres feeds the imparfait stem; futStem feeds futur+conditionnel;
 // pp = past participle; aux = passé composé auxiliary; imp = full override (only for être)
 const VERBS=[
-  {id:'etre',inf:'être',pt:'ser/estar',pres:['suis','es','est','sommes','êtes','sont'],nousPres:'sommes',futStem:'ser',pp:'été',aux:'avoir',imp:['étais','étais','était','étions','étiez','étaient']},
-  {id:'avoir',inf:'avoir',pt:'ter',pres:['ai','as','a','avons','avez','ont'],nousPres:'avons',futStem:'aur',pp:'eu',aux:'avoir'},
-  {id:'aller',inf:'aller',pt:'ir',pres:['vais','vas','va','allons','allez','vont'],nousPres:'allons',futStem:'ir',pp:'allé',aux:'être'},
-  {id:'faire',inf:'faire',pt:'fazer',pres:['fais','fais','fait','faisons','faites','font'],nousPres:'faisons',futStem:'fer',pp:'fait',aux:'avoir'},
+  {id:'etre',inf:'être',pt:'ser/estar',pres:['suis','es','est','sommes','êtes','sont'],nousPres:'sommes',futStem:'ser',pp:'été',aux:'avoir',imp:['étais','étais','était','étions','étiez','étaient'],subj:['sois','sois','soit','soyons','soyez','soient']},
+  {id:'avoir',inf:'avoir',pt:'ter',pres:['ai','as','a','avons','avez','ont'],nousPres:'avons',futStem:'aur',pp:'eu',aux:'avoir',subj:['aie','aies','ait','ayons','ayez','aient']},
+  {id:'aller',inf:'aller',pt:'ir',pres:['vais','vas','va','allons','allez','vont'],nousPres:'allons',futStem:'ir',pp:'allé',aux:'être',subj:['aille','ailles','aille','allions','alliez','aillent']},
+  {id:'faire',inf:'faire',pt:'fazer',pres:['fais','fais','fait','faisons','faites','font'],nousPres:'faisons',futStem:'fer',pp:'fait',aux:'avoir',subj:['fasse','fasses','fasse','fassions','fassiez','fassent']},
   {id:'dire',inf:'dire',pt:'dizer',pres:['dis','dis','dit','disons','dites','disent'],nousPres:'disons',futStem:'dir',pp:'dit',aux:'avoir'},
   {id:'parler',inf:'parler',pt:'falar',pres:['parle','parles','parle','parlons','parlez','parlent'],nousPres:'parlons',futStem:'parler',pp:'parlé',aux:'avoir'},
   {id:'habiter',inf:'habiter',pt:'morar',pres:['habite','habites','habite','habitons','habitez','habitent'],nousPres:'habitons',futStem:'habiter',pp:'habité',aux:'avoir'},
@@ -1134,10 +1183,10 @@ const VERBS=[
   {id:'mettre',inf:'mettre',pt:'pôr/colocar',pres:['mets','mets','met','mettons','mettez','mettent'],nousPres:'mettons',futStem:'mettr',pp:'mis',aux:'avoir'},
   {id:'venir',inf:'venir',pt:'vir',pres:['viens','viens','vient','venons','venez','viennent'],nousPres:'venons',futStem:'viendr',pp:'venu',aux:'être'},
   {id:'partir',inf:'partir',pt:'partir / ir embora',pres:['pars','pars','part','partons','partez','partent'],nousPres:'partons',futStem:'partir',pp:'parti',aux:'être'},
-  {id:'vouloir',inf:'vouloir',pt:'querer',pres:['veux','veux','veut','voulons','voulez','veulent'],nousPres:'voulons',futStem:'voudr',pp:'voulu',aux:'avoir'},
-  {id:'pouvoir',inf:'pouvoir',pt:'poder',pres:['peux','peux','peut','pouvons','pouvez','peuvent'],nousPres:'pouvons',futStem:'pourr',pp:'pu',aux:'avoir'},
+  {id:'vouloir',inf:'vouloir',pt:'querer',pres:['veux','veux','veut','voulons','voulez','veulent'],nousPres:'voulons',futStem:'voudr',pp:'voulu',aux:'avoir',subj:['veuille','veuilles','veuille','voulions','vouliez','veuillent']},
+  {id:'pouvoir',inf:'pouvoir',pt:'poder',pres:['peux','peux','peut','pouvons','pouvez','peuvent'],nousPres:'pouvons',futStem:'pourr',pp:'pu',aux:'avoir',subj:['puisse','puisses','puisse','puissions','puissiez','puissent']},
   {id:'devoir',inf:'devoir',pt:'dever / ter de',pres:['dois','dois','doit','devons','devez','doivent'],nousPres:'devons',futStem:'devr',pp:'dû',aux:'avoir'},
-  {id:'savoir',inf:'savoir',pt:'saber',pres:['sais','sais','sait','savons','savez','savent'],nousPres:'savons',futStem:'saur',pp:'su',aux:'avoir'},
+  {id:'savoir',inf:'savoir',pt:'saber',pres:['sais','sais','sait','savons','savez','savent'],nousPres:'savons',futStem:'saur',pp:'su',aux:'avoir',subj:['sache','saches','sache','sachions','sachiez','sachent']},
   {id:'voir',inf:'voir',pt:'ver',pres:['vois','vois','voit','voyons','voyez','voient'],nousPres:'voyons',futStem:'verr',pp:'vu',aux:'avoir'},
   {id:'boire',inf:'boire',pt:'beber',pres:['bois','bois','boit','buvons','buvez','boivent'],nousPres:'buvons',futStem:'boir',pp:'bu',aux:'avoir'},
   {id:'comprendre',inf:'comprendre',pt:'compreender/entender',pres:['comprends','comprends','comprend','comprenons','comprenez','comprennent'],nousPres:'comprenons',futStem:'comprendr',pp:'compris',aux:'avoir'},
@@ -1162,7 +1211,10 @@ const VERBS=[
   {id:'regarder',inf:'regarder',pt:'olhar / ver',pres:['regarde','regardes','regarde','regardons','regardez','regardent'],nousPres:'regardons',futStem:'regarder',pp:'regardé',aux:'avoir'},
   {id:'ecouter',inf:'écouter',pt:'ouvir / escutar',pres:['écoute','écoutes','écoute','écoutons','écoutez','écoutent'],nousPres:'écoutons',futStem:'écouter',pp:'écouté',aux:'avoir'},
   {id:'chercher',inf:'chercher',pt:'procurar',pres:['cherche','cherches','cherche','cherchons','cherchez','cherchent'],nousPres:'cherchons',futStem:'chercher',pp:'cherché',aux:'avoir'},
-  {id:'trouver',inf:'trouver',pt:'encontrar',pres:['trouve','trouves','trouve','trouvons','trouvez','trouvent'],nousPres:'trouvons',futStem:'trouver',pp:'trouvé',aux:'avoir'}
+  {id:'trouver',inf:'trouver',pt:'encontrar',pres:['trouve','trouves','trouve','trouvons','trouvez','trouvent'],nousPres:'trouvons',futStem:'trouver',pp:'trouvé',aux:'avoir'},
+  {id:'valoir',inf:'valoir',pt:'valer',pres:['vaux','vaux','vaut','valons','valez','valent'],nousPres:'valons',futStem:'vaudr',pp:'valu',aux:'avoir',subj:['vaille','vailles','vaille','valions','valiez','vaillent']},
+  {id:'falloir',inf:'falloir',pt:'ser preciso / ter de',pres:['','','faut','','',''],nousPres:'',futStem:'faudr',pp:'fallu',aux:'avoir',impersonal:true,impIl:'fallait',subj:['','','faille','','','']},
+  {id:'pleuvoir',inf:'pleuvoir',pt:'chover',pres:['','','pleut','','',''],nousPres:'',futStem:'pleuvr',pp:'plu',aux:'avoir',impersonal:true,impIl:'pleuvait',subj:['','','pleuve','','','']}
 ];
 const PRON=['je','tu','il/elle','nous','vous','ils/elles'];
 const TENSES=[
@@ -1171,13 +1223,33 @@ const TENSES=[
   {id:'imparfait',label:'Imparfait'},
   {id:'futurproche',label:'Futur proche'},
   {id:'futur',label:'Futur simple'},
-  {id:'cond',label:'Conditionnel'}
+  {id:'cond',label:'Conditionnel'},
+  {id:'subj',label:'Subjonctif (que…)'}
 ];
 const IMP_END=['ais','ais','ait','ions','iez','aient'];
 const FUT_END=['ai','as','a','ons','ez','ont'];
 const AUX={avoir:['ai','as','a','avons','avez','ont'],'être':['suis','es','est','sommes','êtes','sont']};
 const ALLER=['vais','vas','va','allons','allez','vont'];
+function subjForms(V){
+  if(V.subj) return V.subj.slice();
+  const ils=V.pres[5].replace(/ent$/,'');           // je/tu/il/ils stem
+  let nv=V.nousPres.replace(/ons$/,'');              // nous/vous stem (imparfait-like)
+  if(nv.endsWith('ge'))nv=nv.slice(0,-1); else if(nv.endsWith('ç'))nv=nv.slice(0,-1)+'c';
+  return [ils+'e',ils+'es',ils+'e',nv+'ions',nv+'iez',ils+'ent'];
+}
 function conj(V,tense){
+  if(V.impersonal){
+    const out=['','','','','',''];
+    if(tense==='present')out[2]=V.pres[2];
+    else if(tense==='passe')out[2]='a '+V.pp;
+    else if(tense==='imparfait')out[2]=V.impIl;
+    else if(tense==='futur')out[2]=V.futStem+'a';
+    else if(tense==='cond')out[2]=V.futStem+'ait';
+    else if(tense==='futurproche')out[2]='va '+V.inf;
+    else if(tense==='subj')out[2]=subjForms(V)[2];
+    return out;
+  }
+  const sj=(tense==='subj')?subjForms(V):null;
   const out=[];
   for(let i=0;i<6;i++){
     if(tense==='present'){out.push(V.pres[i]);}
@@ -1189,8 +1261,13 @@ function conj(V,tense){
     }
     else if(tense==='futur'){out.push(V.futStem+FUT_END[i]);}
     else if(tense==='cond'){out.push(V.futStem+IMP_END[i]);}
-    else if(tense==='passe'){out.push(AUX[V.aux][i]+' '+V.pp);}
+    else if(tense==='passe'){
+      let p=V.pp;
+      if(V.aux==='être'&&(i===3||i===4||i===5))p=p+'s'; // nous/vous/ils → plural agreement
+      out.push(AUX[V.aux][i]+' '+p);
+    }
     else if(tense==='futurproche'){out.push(ALLER[i]+' '+V.inf);}
+    else if(tense==='subj'){out.push(sj[i]);}
   }
   return out;
 }
@@ -1472,35 +1549,48 @@ function renderConj(vid){
   const forms=conj(V,tense);
   const tlabel=(TENSES.find(t=>t.id===tense)||{}).label||'';
   const stage=document.getElementById('conjStage');
+  const rows=V.impersonal?[2]:[0,1,2,3,4,5];
+  const qp=(tense==='subj')?'que ':'';
+  let note='';
+  if(V.impersonal) note=`<p class="sub" style="font-size:12px;margin-top:10px">Impersonal verb — only the <b>il/elle</b> form exists.</p>`;
+  else if(tense==='subj') note=`<p class="sub" style="font-size:12px;margin-top:10px">Used after <b>que</b> + a trigger (il faut que, je veux que, bien que…). Type just the verb form — the "que" and pronoun are optional.</p>`;
+  else if(tense==='passe') note=`<p class="sub" style="font-size:12px;margin-top:10px">Auxiliary: <b>${V.aux}</b>${V.aux==='être'?' — the participle agrees with the subject: add -s for plural (nous/vous/ils), -e for feminine.':''}</p>`;
   stage.innerHTML=`
     <div class="panel">
-      <div style="font-family:var(--mono);color:var(--muted);font-size:13px">${V.inf} · ${V.pt} · ${tlabel.toLowerCase()}</div>
+      <div style="font-family:var(--mono);color:var(--muted);font-size:13px">${qp}${V.inf} · ${V.pt} · ${tlabel.toLowerCase()}</div>
       <div class="conj-grid" id="cg">
-        ${PRON.map((p,i)=>`<div class="pn">${p}</div><input data-i="${i}" autocomplete="off" placeholder="…">`).join('')}
+        ${rows.map(i=>`<div class="pn">${qp}${PRON[i]}</div><input data-i="${i}" autocomplete="off" placeholder="…">`).join('')}
       </div>
-      ${tense==='passe'?`<p class="sub" style="font-size:12px;margin-top:10px">Auxiliary: <b>${V.aux}</b>${V.aux==='être'?' — the participle agrees with the subject (allé / allée / allés / allées all accepted).':''}</p>`:''}
+      ${note}
       <div class="btnrow"><button class="btn" id="cChk">Check all</button><button class="btn ghost" id="cSol">Show solution</button><div class="verdict" id="cVd"></div></div>
     </div>`;
   const inputs=[...stage.querySelectorAll('input')];
   function accepted(i){
-    const b=norm(forms[i]);const arr=[b,stripAcc(b)];
-    if(tense==='passe'&&V.aux==='être'){['e','s','es'].forEach(s=>{const v=norm(AUX['être'][i]+' '+V.pp+s);arr.push(v,stripAcc(v));});}
-    return arr;
+    if(tense==='passe'&&V.aux==='être'){
+      const aux=AUX['être'][i];
+      // je/tu/il: singular (masc/fem); nous/ils: plural; vous: either (formal-sing or plural)
+      const sfx=(i<3)?['','e']:(i===4)?['','e','s','es']:['s','es'];
+      const arr=[];
+      sfx.forEach(x=>{const v=norm(aux+' '+V.pp+x);arr.push(v,stripAcc(v));});
+      return arr;
+    }
+    const b=norm(forms[i]);return [b,stripAcc(b)];
   }
   function check(){
     let all=true,n=0;
-    inputs.forEach((inp,i)=>{
-      const ua=norm(inp.value).replace(/^(je |tu |il |elle |on |nous |vous |ils |elles |j')/,'').trim();
+    inputs.forEach(inp=>{
+      const i=+inp.dataset.i;
+      const ua=norm(inp.value).replace(/^(que |qu')/,'').replace(/^(je |tu |il |elle |on |nous |vous |ils |elles |j')/,'').trim();
       const ok=accepted(i).includes(ua)||accepted(i).includes(stripAcc(ua));
       inp.classList.remove('ok','no');inp.classList.add(ok?'ok':'no');
       if(ok)n++;else all=false;
     });
-    document.getElementById('cVd').innerHTML=all?'<span class="ok">All six correct. ✓</span>':`<span class="no">${n}/6 — fix the red ones.</span>`;
+    document.getElementById('cVd').innerHTML=all?`<span class="ok">All correct. ✓</span>`:`<span class="no">${n}/${inputs.length} — fix the red ones.</span>`;
     if(all){S.conj[V.id+':'+tense]={mastered:true};saveState();}
   }
   document.getElementById('cChk').onclick=check;
   document.getElementById('cSol').onclick=()=>{
-    inputs.forEach((inp,i)=>{inp.value=forms[i];inp.classList.remove('no');inp.classList.add('ok');});
+    inputs.forEach(inp=>{const i=+inp.dataset.i;inp.value=forms[i];inp.classList.remove('no');inp.classList.add('ok');});
     document.getElementById('cVd').innerHTML='<span class="warn">Solution shown — hide it and type from memory.</span>';
   };
   inputs.forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();}));
