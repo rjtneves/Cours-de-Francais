@@ -244,6 +244,8 @@
 
   footer{border-top:1px solid var(--line);margin-top:50px;padding-top:16px;color:var(--muted);font-size:12px;font-family:var(--mono)}
   .reset{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12px;font-family:var(--mono)}
+  .exgroup{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:26px 0 8px;font-weight:500}
+  .why{color:var(--muted);font-size:13.5px;margin-top:8px;min-height:0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -279,6 +281,7 @@
       <button data-v="lessons">Grammaire <span class="n" id="ln"></span></button>
       <button data-v="vocab">Vocabulaire <span class="n" id="vn"></span></button>
       <button data-v="conj">Conjugaison</button>
+      <button data-v="ex">Exercices</button>
       <button data-v="atelier">Atelier IA</button>
     </nav>
   </header>
@@ -333,6 +336,13 @@
       <select class="verbsel" id="tenseSel"></select>
     </div>
     <div id="conjStage"></div>
+  </section>
+
+  <!-- EXERCICES -->
+  <section class="view" id="view-ex">
+    <h2 class="section">Exercices</h2>
+    <p class="sub">Practice sets by topic. Each round draws 10 questions at random, so repeating a set gives a different mix. Your best score is saved to your account.</p>
+    <div id="exStage"></div>
   </section>
 
   <!-- ATELIER -->
@@ -550,7 +560,46 @@ const DECK=[
   {id:'w154',fr:'jeudi',pt:'quinta-feira'},
   {id:'w155',fr:'vendredi',pt:'sexta-feira'},
   {id:'w156',fr:'samedi',pt:'sábado'},
-  {id:'w157',fr:'dimanche',pt:'domingo'}
+  {id:'w157',fr:'dimanche',pt:'domingo'},
+  // --- pluriels à retenir ---
+  {id:'w158',fr:'le journal / les journaux',pt:'o jornal / os jornais',note:'-al → -aux (PT -al → -ais).'},
+  {id:'w159',fr:"l'hôpital / les hôpitaux",pt:'o hospital / os hospitais'},
+  {id:'w160',fr:"l'animal / les animaux",pt:'o animal / os animais'},
+  {id:'w161',fr:'le genou / les genoux',pt:'o joelho / os joelhos',note:'One of the seven -ou + x.'},
+  {id:'w162',fr:'le bijou / les bijoux',pt:'a joia / as joias',note:'Masculine in French.'},
+  {id:'w163',fr:'le jeu / les jeux',pt:'o jogo / os jogos'},
+  {id:'w164',fr:'le gâteau',pt:'o bolo',note:'Plural: les gâteaux.'},
+  {id:'w165',fr:'le cadeau',pt:'o presente (prenda)',note:'Plural: les cadeaux.'},
+  {id:'w166',fr:'les cheveux',pt:'o cabelo',note:'Plural in French: un cheveu = one hair.'},
+  {id:'w167',fr:'les travaux',pt:'as obras',note:'Plural of le travail — roadworks, building work.'},
+  // --- la vie à Genève ---
+  {id:'w168',fr:'déménager',pt:'mudar de casa'},
+  {id:'w169',fr:'le loyer',pt:'a renda (da casa)'},
+  {id:'w170',fr:'les charges',pt:'as despesas (água, luz…)'},
+  {id:'w171',fr:'le quartier',pt:'o bairro'},
+  {id:'w172',fr:'le voisin / la voisine',pt:'o vizinho / a vizinha'},
+  {id:'w173',fr:'la clé',pt:'a chave'},
+  {id:'w174',fr:'la réunion',pt:'a reunião'},
+  {id:'w175',fr:"l'entretien d'embauche",pt:'a entrevista de emprego'},
+  {id:'w176',fr:'le rendez-vous',pt:'a marcação / o encontro',note:'Also a medical appointment.'},
+  {id:'w177',fr:'la facture',pt:'a fatura'},
+  {id:'w178',fr:'le médecin',pt:'o médico',note:'Masculine even for a woman doctor in standard use; also une médecin.'},
+  {id:'w179',fr:'le parapluie',pt:'o guarda-chuva'},
+  {id:'w180',fr:'la valise',pt:'a mala (de viagem)'},
+  {id:'w181',fr:'faire les courses',pt:'fazer as compras',note:'les courses = shopping; une course = a race.'},
+  // --- petits mots utiles ---
+  {id:'w182',fr:'il faut',pt:'é preciso',note:'il faut que + subjonctif.'},
+  {id:'w183',fr:'il vaut mieux',pt:'é melhor',note:'il vaut mieux que + subjonctif.'},
+  {id:'w184',fr:'bien que',pt:'embora',note:'+ subjonctif, like PT embora.'},
+  {id:'w185',fr:'peut-être',pt:'talvez',note:'Takes the indicative: peut-être qu\'il vient.'},
+  {id:'w186',fr:'souvent',pt:'muitas vezes'},
+  {id:'w187',fr:'jamais',pt:'nunca',note:'With ne: je ne fume jamais.'},
+  // --- faux amis ---
+  {id:'w188',fr:'la tasse',pt:'a chávena',ff:true,note:'FAUX AMI: not a "taça" (wine glass = un verre).'},
+  {id:'w189',fr:'le surnom',pt:'a alcunha',ff:true,note:'FAUX AMI: not "sobrenome". Surname = le nom de famille.'},
+  {id:'w190',fr:'le collège',pt:'a escola (11–15 anos)',ff:true,note:'FAUX AMI: lower secondary school, not a university.'},
+  {id:'w191',fr:'prétendre',pt:'afirmar',ff:true,note:'FAUX AMI: not "pretender". To intend = avoir l\'intention de.'},
+  {id:'w192',fr:"l'atelier",pt:'a oficina / o estúdio',ff:true,note:'FAUX AMI: PT oficina is atelier; French officine is a pharmacy.'}
 ];
 
 /* ---------------- data: lessons ---------------- */
@@ -968,7 +1017,7 @@ const LESSONS=[
     html:`
       <div class="rule"><h4>The rule</h4>
         <p>Stem = the infinitive (drop final -e on -re verbs) + <b>-ai, -as, -a, -ons, -ez, -ont</b>. parler → je parlerai · prendre → je prendrai.</p>
-        <p>Irregular stems: être → ser- · avoir → aur- · aller → ir- · faire → fer- · venir → viendr- · pouvoir → pourr- · voir → verr-.</p>
+        <p>Irregular stems: être → ser- · avoir → aur- · aller → ir- · faire → fer- · savoir → saur- · pouvoir → pourr- · vouloir → voudr- · devoir → devr- · venir → viendr- · voir → verr- · envoyer → enverr- · recevoir → recevr- · courir → courr- · mourir → mourr- · falloir → il faudra · pleuvoir → il pleuvra.</p><p>Spelling: -yer verbs change y to i (payer → je paierai, essayer → j'essaierai); appeler → j'appellerai, jeter → je jetterai, acheter → j'achèterai.</p>
       </div>
       <div class="pt-contrast"><span class="lab">le pont · PT futuro</span>
         ↔ PT futuro (falarei, morarei). The endings echo <b>avoir</b> (ai, as, a, ons, ez, ont). Note: in speech the French often use the futur proche (je vais parler); the futur simple is more written — but you must recognise it.
@@ -1158,6 +1207,274 @@ const LESSONS=[
       {type:'choice',q:'Which takes the INDICATIVE, not the subjunctive?',opts:['parce que','bien que'],a:'parce que'},
       {type:'type',q:"para que possas → pour que tu ___ (pouvoir)",a:'puisses'}
     ]
+  },
+  {
+    id:'L24',title:'Le présent : les trois groupes',sub:'-er, -ir (-iss-) and the irregular third group',
+    html:`
+      <div class="rule"><h4>The rule</h4>
+        <p>French sorts verbs into three groups by how they conjugate, not just by their ending.</p>
+        <table class="conjtab">
+          <tr><td>1er groupe</td><td>-er (parler): je parl<span class="fr">e</span>, tu parl<span class="fr">es</span>, il parl<span class="fr">e</span>, nous parl<span class="fr">ons</span>, vous parl<span class="fr">ez</span>, ils parl<span class="fr">ent</span>. Only <b>aller</b> is irregular.</td></tr>
+          <tr><td>2e groupe</td><td>-ir with <b>-iss-</b> in the plural (finir): je fin<span class="fr">is</span>, tu fin<span class="fr">is</span>, il fin<span class="fr">it</span>, nous fin<span class="fr">issons</span>, vous fin<span class="fr">issez</span>, ils fin<span class="fr">issent</span>.</td></tr>
+          <tr><td>3e groupe</td><td>Everything else: -ir without -iss- (partir, dormir), -re (prendre, mettre), -oir (vouloir, pouvoir). Endings usually <b>-s, -s, -t (or -d), -ons, -ez, -ent</b>, with stem changes.</td></tr>
+        </table>
+        <p><b>Test for -ir verbs:</b> if "nous …issons" sounds right, it is 2nd group (nous finissons, nous choisissons). If not, 3rd group (nous partons, nous dormons).</p>
+        <p><b>Stems in the 3rd group:</b> two stems — écrire: j'écris / nous écrivons; partir: je pars / nous partons. Three stems — boire: je bois / nous buvons / ils boivent; prendre: je prends / nous prenons / ils prennent; venir: je viens / nous venons / ils viennent.</p>
+      </div>
+      <div class="pt-contrast"><span class="lab">le pont · the -iss- has a Portuguese cousin</span>
+        The 1st group is your -ar family (parler/falar, aimer/amar). The -iss- of the 2nd group comes from the same Latin -esc- that gave Portuguese its -ecer verbs: enrichir ↔ enriquecer, obéir ↔ obedecer, fleurir ↔ florescer. Where Portuguese kept -ec- in the infinitive, French kept -iss- in the plural.</div>
+      <div class="pt-contrast faux"><span class="lab">piège · -d, not -t</span>
+        Verbs in -dre keep the d: il <b>prend</b>, il <b>attend</b>, il <b>répond</b> (never "il prent"). And only three verbs end in -tes with vous: vous <b>êtes</b>, vous <b>faites</b>, vous <b>dites</b>.</div>
+    `,
+    drills:[
+      {type:'type',q:'nós acabamos → nous ___ (finir)',a:'finissons'},
+      {type:'type',q:'eles escolhem → ils ___ (choisir)',a:'choisissent'},
+      {type:'type',q:'eu parto → je ___ (partir)',a:'pars'},
+      {type:'type',q:'ele toma → il ___ (prendre)',a:'prend'},
+      {type:'type',q:'vocês dizem → vous ___ (dire)',a:'dites'},
+      {type:'type',q:'eles bebem → ils ___ (boire)',a:'boivent'},
+      {type:'choice',q:'"dormir" (nous dormons) belongs to →',opts:['3e groupe','2e groupe'],a:'3e groupe'},
+      {type:'type',q:'eles vêm → ils ___ (venir)',a:'viennent'}
+    ]
+  },
+  {
+    id:'L25',title:'Les verbes en -er qui changent',sub:'mangeons, commençons, achète, appelle, paie — spelling that protects sound',
+    html:`
+      <div class="rule"><h4>The rule</h4>
+        <p>Some -er verbs change their spelling so the pronunciation stays the same.</p>
+        <table class="conjtab">
+          <tr><td>-ger</td><td>add e before -ons: nous <span class="fr">mangeons</span>, nous voyageons (keeps g soft)</td></tr>
+          <tr><td>-cer</td><td>c → ç before -ons: nous <span class="fr">commençons</span> (keeps c soft)</td></tr>
+          <tr><td>e → è</td><td>j'<span class="fr">achète</span>, je <span class="fr">lève</span>, je me promène — but nous achetons</td></tr>
+          <tr><td>é → è</td><td>je <span class="fr">préfère</span>, j'<span class="fr">espère</span> — but nous préférons</td></tr>
+          <tr><td>double consonant</td><td>j'<span class="fr">appelle</span>, je <span class="fr">jette</span> — but nous appelons, nous jetons</td></tr>
+          <tr><td>-yer</td><td>y → i before a silent e: je <span class="fr">paie</span>, j'<span class="fr">envoie</span>, je nettoie — but nous payons</td></tr>
+        </table>
+        <p><b>The logic:</b> the change happens where the ending is silent (je, tu, il, ils). nous and vous keep the infinitive spelling. The -ger/-cer change is the reverse: it only happens before -ons.</p>
+      </div>
+      <div class="pt-contrast"><span class="lab">le pont · Portuguese does exactly this</span>
+        You already know the principle: começar → começo (ç to keep the s sound), ficar → fiquei, chegar → cheguei (spelling changes so the sound survives). French commencer → nous commençons is the same ç doing the same job.</div>
+      <div class="pt-contrast faux"><span class="lab">piège · -yer verbs</span>
+        payer and essayer accept both je paie / je paye, j'essaie / j'essaye. But envoyer and nettoyer only take i: j'envoie, je nettoie.</div>
+    `,
+    drills:[
+      {type:'type',q:'nós comemos → nous ___ (manger)',a:'mangeons'},
+      {type:'type',q:'nós começamos → nous ___ (commencer)',a:'commençons'},
+      {type:'type',q:"eu compro → j'___ (acheter)",a:'achète'},
+      {type:'type',q:'ele chama → il ___ (appeler)',a:'appelle'},
+      {type:'type',q:"eu envio → j'___ (envoyer)",a:'envoie'},
+      {type:'type',q:'elas preferem → elles ___ (préférer)',a:'préfèrent'},
+      {type:'type',q:'vocês deitam fora → vous ___ (jeter)',a:'jetez'},
+      {type:'type',q:'nós compramos → nous ___ (acheter)',a:'achetons'}
+    ]
+  },
+  {
+    id:'L26',title:'Les participes passés irréguliers',sub:'eu, fait, pris, mis, vu… and pronominal verbs with être',
+    html:`
+      <div class="rule"><h4>The rule</h4>
+        <p><b>Regular:</b> -er → <b>-é</b> (parlé) · 2nd group -ir → <b>-i</b> (fini) · many -re → <b>-u</b> (perdu, vendu, attendu).</p>
+        <p><b>Irregular with avoir — memorise:</b></p>
+        <table class="conjtab">
+          <tr><td>-u</td><td>avoir → <span class="fr">eu</span> · voir → vu · savoir → su · pouvoir → pu · vouloir → voulu · devoir → dû · boire → bu · lire → lu · croire → cru · connaître → connu · recevoir → reçu · tenir → tenu · vivre → vécu</td></tr>
+          <tr><td>-is / -it</td><td>prendre → <span class="fr">pris</span> (appris, compris) · mettre → mis · dire → dit · écrire → écrit · faire → fait · conduire → conduit</td></tr>
+          <tr><td>-ert</td><td>ouvrir → <span class="fr">ouvert</span> · offrir → offert</td></tr>
+          <tr><td>other</td><td>être → <span class="fr">été</span></td></tr>
+        </table>
+        <p><b>With être (agreement!):</b> naître → né(e) · mourir → mort(e) · venir → venu(e) · devenir → devenu(e) · descendre → descendu(e) · partir → parti(e).</p>
+        <p><b>Every pronominal verb takes être:</b> je me suis levé(e), elle s'est couchée, nous nous sommes amusés.</p>
+      </div>
+      <div class="pt-contrast"><span class="lab">le pont · shared irregulars</span>
+        Several match Portuguese irregulars from the same Latin root: fait = feito, dit = dito, écrit = escrito, ouvert = aberto, mort = morto, vu = visto. If Portuguese has a short irregular participle, check whether French does too.</div>
+      <div class="pt-contrast faux"><span class="lab">piège · reflexives use être</span>
+        Portuguese says levantei-me (a simple past, no auxiliary). French needs être: je <b>me suis</b> levé, never "je m'ai levé". And the participle agrees: elle s'est levé<b>e</b>.</div>
+    `,
+    drills:[
+      {type:'type',q:"fiz → j'ai ___ (faire)",a:'fait'},
+      {type:'type',q:"tomei → j'ai ___ (prendre)",a:'pris'},
+      {type:'type',q:"pus → j'ai ___ (mettre)",a:'mis'},
+      {type:'type',q:"abri → j'ai ___ (ouvrir)",a:'ouvert'},
+      {type:'type',q:"ela levantou-se cedo → elle s'est ___ tôt (lever)",a:'levée'},
+      {type:'type',q:'bebemos → nous avons ___ (boire)',a:'bu'},
+      {type:'choice',q:'levantei-me →',opts:['je me suis levé',"je m'ai levé"],a:'je me suis levé'},
+      {type:'type',q:'viveram em Lisboa → ils ont ___ à Lisbonne (vivre)',a:'vécu'}
+    ]
+  },
+  {
+    id:'L27',title:"Si + présent → futur",sub:'the probable condition — and why Portuguese misleads you here',
+    html:`
+      <div class="rule"><h4>The rule</h4>
+        <p>For a condition that can really happen: <b>si + présent</b>, then <b>futur</b> (or présent, or impératif).</p>
+        <div class="ex"><span class="fr">S'il fait beau demain, nous irons à la plage.</span><br><span class="fr">Je partirai en voyage si je réussis mes examens.</span><br><span class="fr">Si tu as le temps, appelle-moi.</span></div>
+        <p>The clauses can swap order. <b>si + il/ils → s'il / s'ils</b>, but si elle stays si elle.</p>
+        <p>After <b>quand</b> with a future meaning, French uses the futur: <span class="fr">Quand tu arriveras, appelle-moi.</span></p>
+      </div>
+      <div class="pt-contrast faux"><span class="lab">piège · no future subjunctive in French</span>
+        Portuguese uses the futuro do conjuntivo here: <span class="pt">Se fizer bom tempo… / Se vieres… / Quando chegares…</span>. French has no such form. After <b>si</b> it's the plain present (si tu <b>viens</b>); after <b>quand</b> it's the futur (quand tu <b>arriveras</b>). Never "si tu viendras", never a subjunctive.</div>
+    `,
+    drills:[
+      {type:'type',q:"se fizer bom tempo → s'il ___ beau (faire)",a:'fait'},
+      {type:'type',q:'se vieres, vamos ao cinema → si tu ___ (venir), on ira au cinéma',a:'viens'},
+      {type:'type',q:"se me ajudares, acabarei depressa → si tu m'aides, je ___ vite (finir)",a:'finirai'},
+      {type:'choice',q:'se vieres →',opts:['si tu viens','si tu viendras'],a:'si tu viens'},
+      {type:'type',q:"se chover, ficarei em casa → s'il ___, je resterai à la maison (pleuvoir)",a:'pleut'},
+      {type:'type',q:'quando chegares a Genebra → quand tu ___ à Genève (arriver)',a:'arriveras'},
+      {type:'choice',q:'se ele vier →',opts:["s'il vient",'si il vient'],a:"s'il vient"},
+      {type:'type',q:'se tivermos tempo → si nous ___ le temps (avoir)',a:'avons'}
+    ]
+  },
+  {
+    id:'L28',title:'COD ou COI ? Les verbes',sub:'which verbs take à, penser à lui, and pronouns with negation',
+    html:`
+      <div class="rule"><h4>The rule</h4>
+        <p><b>Direct (COD → le, la, les):</b> voir, regarder, écouter, attendre, aider, appeler, inviter, connaître, chercher, aimer.</p>
+        <p><b>Indirect, verb + à + person (COI → lui, leur):</b> parler à, téléphoner à, répondre à, écrire à, dire à, demander à, donner à, obéir à, ressembler à, plaire à, sourire à.</p>
+        <p><b>Some verbs + à take a stressed pronoun instead:</b> penser à, s'intéresser à, faire attention à, tenir à → <span class="fr">je pense à elle</span>, <span class="fr">il s'intéresse à eux</span> (never "je lui pense").</p>
+        <p><b>Things after aimer / adorer / détester:</b> use ça — <span class="fr">Tu aimes le fromage ? Oui, j'aime ça.</span> (le/la/les normally refers to people.)</p>
+        <p><b>Negation wraps the pronoun with the verb:</b> je <b>ne le</b> vois <b>pas</b> · compound tense: je <b>ne l'ai pas</b> vu.</p>
+      </div>
+      <div class="pt-contrast"><span class="lab">le pont · mostly the same as Portuguese</span>
+        telefonar-lhe = je lui téléphone; responder-lhe = je lui réponds; perguntar-lhe = je lui demande. The COI logic is identical.</div>
+      <div class="pt-contrast faux"><span class="lab">piège · where Portuguese adds a preposition</span>
+        olhar <b>para</b> alguém → <b>regarder</b> quelqu'un (direct: je le regarde). esperar <b>por</b> alguém → <b>attendre</b> quelqu'un (direct: je l'attends). pensar <b>em</b> alguém → penser <b>à</b> quelqu'un (je pense à lui).</div>
+    `,
+    drills:[
+      {type:'type',q:'Je parle à Paul → Je ___ parle',a:'lui'},
+      {type:'type',q:'Je regarde la télé → Je ___ regarde',a:'la'},
+      {type:'type',q:'Il téléphone à ses parents → Il ___ téléphone',a:'leur'},
+      {type:'type',q:"J'attends mes amis → Je ___ attends",a:'les'},
+      {type:'type',q:'Je pense à ma mère → Je pense ___',a:'à elle'},
+      {type:'choice',q:'não o vi →',opts:["je ne l'ai pas vu","je l'ai ne pas vu"],a:"je ne l'ai pas vu"},
+      {type:'type',q:'Tu réponds au professeur → Tu ___ réponds',a:'lui'},
+      {type:'choice',q:'Tu aimes le fromage ? →',opts:["Oui, j'aime ça.","Oui, je lui aime."],a:"Oui, j'aime ça."}
+    ]
+  },
+  {
+    id:'L29',title:'Le pluriel des noms',sub:'-s, -x and the -aux family',
+    html:`
+      <div class="rule"><h4>The rule</h4>
+        <p><b>Default:</b> add a silent <b>-s</b>: un livre → des livres. Nouns already ending in <b>-s, -x, -z</b> don't change: un pays → des pays, une voix → des voix, un nez → des nez.</p>
+        <table class="conjtab">
+          <tr><td>-au, -eau, -eu</td><td>+ <b>x</b>: bateau<span class="fr">x</span>, jeu<span class="fr">x</span>, tuyau<span class="fr">x</span>. Exceptions + s: pneu<b>s</b>, bleu<b>s</b>, landau<b>s</b>.</td></tr>
+          <tr><td>-al</td><td>→ <b>-aux</b>: cheval → chev<span class="fr">aux</span>, journal → journ<span class="fr">aux</span>, hôpital → hôpit<span class="fr">aux</span>. Exceptions + s: bal<b>s</b>, festival<b>s</b>, carnaval<b>s</b>, récital<b>s</b>.</td></tr>
+          <tr><td>-ou</td><td>+ <b>s</b>: trous, clous. Seven take <b>x</b>: bijou<span class="fr">x</span>, caillou<span class="fr">x</span>, chou<span class="fr">x</span>, genou<span class="fr">x</span>, hibou<span class="fr">x</span>, joujou<span class="fr">x</span>, pou<span class="fr">x</span>.</td></tr>
+          <tr><td>-ail</td><td>+ <b>s</b>: détails, rails. A few → <b>-aux</b>: travail → trav<span class="fr">aux</span>, vitrail → vitr<span class="fr">aux</span>, corail → cor<span class="fr">aux</span>.</td></tr>
+          <tr><td>irregular</td><td>un œil → des <span class="fr">yeux</span> · monsieur → messieurs · madame → mesdames</td></tr>
+        </table>
+      </div>
+      <div class="pt-contrast"><span class="lab">le pont · -al changes in both languages</span>
+        Portuguese turns -al into -ais (animal → animais, jornal → jornais, hospital → hospitais). French turns it into -aux (animal → animaux, journal → journaux, hôpital → hôpitaux). Same words, same instinct to change the ending — just a different target.</div>
+      <div class="pt-contrast faux"><span class="lab">piège · you can't hear it</span>
+        The plural -s and -x are silent: livre and livres sound identical. In speech the plural lives on the article (le/les, un/des) and on liaison (les‿enfants). Portuguese pronounces its plural -s; French writes it but doesn't say it.</div>
+    `,
+    drills:[
+      {type:'type',q:'um cavalo → un cheval → des ___',a:'chevaux'},
+      {type:'type',q:'um barco → un bateau → des ___',a:'bateaux'},
+      {type:'type',q:'um joelho → un genou → des ___',a:'genoux'},
+      {type:'type',q:'um buraco → un trou → des ___',a:'trous'},
+      {type:'type',q:'um pneu → un pneu → des ___',a:'pneus'},
+      {type:'type',q:'as obras → le travail → les ___',a:'travaux'},
+      {type:'type',q:'um festival → un festival → des ___',a:'festivals'},
+      {type:'type',q:'um olho → un œil → des ___',a:'yeux'}
+    ]
+  },
+  {
+    id:'L30',title:'Subjonctif : cas particuliers et passé',sub:'opinions in the negative, superlatives, the infinitive shortcut, que j\'aie fait',
+    html:`
+      <div class="rule"><h4>Four particular cases</h4>
+        <p><b>1 · Opinion verbs</b> (penser, croire, être sûr/certain): indicative when affirmative, subjunctive when negative or a question. <span class="fr">Je pense qu'il vient.</span> / <span class="fr">Je ne pense pas qu'il vienne.</span> / <span class="fr">Penses-tu qu'il vienne ?</span></p>
+        <p><b>2 · Superlatives</b> and le seul, l'unique, le premier, le dernier: <span class="fr">C'est le meilleur film que j'aie vu.</span> <span class="fr">C'est la seule personne que je connaisse ici.</span></p>
+        <p><b>3 · ne … rien / ne … personne:</b> <span class="fr">Je ne connais personne qui puisse m'aider.</span></p>
+        <p><b>4 · Same subject → infinitive, no que:</b> <span class="fr">Je veux partir</span> (not "je veux que je parte"), <span class="fr">avant de partir</span> (not "avant que je parte"), <span class="fr">pour réussir</span>.</p>
+      </div>
+      <div class="rule"><h4>Le subjonctif passé</h4>
+        <p>avoir or être in the subjunctive + past participle, for an action that happened <b>before</b> the main verb.</p>
+        <div class="ex">que j'<span class="fr">aie aimé</span> · que je <span class="fr">sois arrivé(e)</span> · que je me <span class="fr">sois promené(e)</span><br><span class="fr">Je suis content que tu sois venu.</span> · <span class="fr">Je regrette qu'il ait manqué la réunion.</span></div>
+      </div>
+      <div class="pt-contrast"><span class="lab">le pont · cases 1, 3, 4 match Portuguese</span>
+        Não acho que ele <span class="pt">venha</span> = Je ne pense pas qu'il <b>vienne</b>. Quero partir = Je veux partir. And the subjonctif passé is your pretérito perfeito do conjuntivo: Estou contente que <span class="pt">tenhas vindo</span> = que tu <b>sois venu</b>.</div>
+      <div class="pt-contrast faux"><span class="lab">piège · superlatives</span>
+        Portuguese keeps the indicative: é o melhor filme que já <span class="pt">vi</span>. French switches to the subjunctive: le meilleur film que j'<b>aie</b> vu.</div>
+    `,
+    drills:[
+      {type:'type',q:"Je pense qu'il ___ là (être)",a:'est'},
+      {type:'type',q:"Je ne pense pas qu'il ___ là (être)",a:'soit'},
+      {type:'type',q:"é o melhor filme que já vi → c'est le meilleur film que j'___ vu (avoir)",a:'aie'},
+      {type:'choice',q:'quero partir →',opts:['je veux partir','je veux que je parte'],a:'je veux partir'},
+      {type:'type',q:'estou contente que tenhas vindo → je suis contente que tu ___ venu (être)',a:'sois'},
+      {type:'type',q:"lamento que ele tenha perdido o comboio → je regrette qu'il ___ manqué le train (avoir)",a:'ait'},
+      {type:'choice',q:'lavo a loiça antes de sair → je fais la vaisselle…',opts:['avant de partir','avant que je parte'],a:'avant de partir'},
+      {type:'type',q:"é a única pessoa que conheço aqui → c'est la seule personne que je ___ ici (connaître)",a:'connaisse'}
+    ]
+  },
+  {
+    id:'L31',title:'Les sons : voyelles et nasales',sub:'u vs ou, oi, eau, eu — and nasals you already make in Portuguese',
+    html:`
+      <div class="rule"><h4>Vowel spellings</h4>
+        <table class="conjtab">
+          <tr><td><span class="fr">ou</span></td><td>[u] — the Portuguese u: vous, tout, rouge</td></tr>
+          <tr><td><span class="fr">u</span></td><td>[y] — lips round as for u, tongue as for i: tu, rue, lune. <b>No Portuguese equivalent.</b></td></tr>
+          <tr><td><span class="fr">oi</span></td><td>[wa]: moi, trois, voiture</td></tr>
+          <tr><td><span class="fr">au, eau, o</span></td><td>[o]: chaud, beau, vélo</td></tr>
+          <tr><td><span class="fr">é, -er, -ez</span></td><td>closed [e]: été, parler, nez</td></tr>
+          <tr><td><span class="fr">è, ê, ai, ei</span></td><td>open [ɛ]: père, fête, lait, neige</td></tr>
+          <tr><td><span class="fr">eu, œu</span></td><td>[ø]/[œ]: deux, peur, sœur — no Portuguese equivalent</td></tr>
+        </table>
+      </div>
+      <div class="rule"><h4>Nasal vowels</h4>
+        <table class="conjtab">
+          <tr><td><span class="fr">an, am, en, em</span></td><td>enfant, chambre, temps</td></tr>
+          <tr><td><span class="fr">on, om</span></td><td>bon, nom, onze</td></tr>
+          <tr><td><span class="fr">in, im, ain, ein, un</span></td><td>vin, pain, plein, un</td></tr>
+        </table>
+        <p>A vowel or a doubled m/n after it cancels the nasal: bon / bo<b>nn</b>e, plein / plei<b>n</b>e, un / u<b>n</b>e.</p>
+      </div>
+      <div class="pt-contrast"><span class="lab">le pont · you already have nasals</span>
+        European Portuguese is one of the few languages with nasal vowels like French. French on is close to the Portuguese on in conto; French an/en is close to the an in canto. English speakers struggle here; you don't.</div>
+      <div class="pt-contrast faux"><span class="lab">piège · u vs ou</span>
+        Your Portuguese u is French <b>ou</b>. So tu ≠ tout, rue ≠ roue, dessus ≠ dessous. Practise the [y]: say "i", keep the tongue there, round your lips.</div>
+    `,
+    drills:[
+      {type:'choice',q:'Which word has the French [y] (no PT equivalent)?',opts:['rue','roue'],a:'rue'},
+      {type:'choice',q:'"oi" in "moi" sounds like →',opts:['ua','ói'],a:'ua'},
+      {type:'choice',q:'Which one is NOT a nasal vowel?',opts:['bonne','bon'],a:'bonne'},
+      {type:'choice',q:'"eau" in "beau" sounds like →',opts:['ô','é-a-u'],a:'ô'},
+      {type:'choice',q:'Same vowel sound as "pain":',opts:['vin','vent'],a:'vin'},
+      {type:'choice',q:'Same vowel sound as "temps":',opts:['chambre','chemin'],a:'chambre'},
+      {type:'choice',q:'In "ils parlent", the ending -ent is →',opts:['silent','pronounced'],a:'silent'},
+      {type:'type',q:'Write the PT "u" sound the French way: v__s (vocês) → missing letters',a:'ou'}
+    ]
+  },
+  {
+    id:'L32',title:'Les sons : consonnes, lettres muettes, liaison',sub:'ch, gn, ill, ç, silent endings — and the liaison you already do',
+    html:`
+      <div class="rule"><h4>Consonant spellings</h4>
+        <table class="conjtab">
+          <tr><td><span class="fr">ch</span></td><td>[ʃ] — the Portuguese ch: chat, chose (chá, chave)</td></tr>
+          <tr><td><span class="fr">gn</span></td><td>[ɲ] — the Portuguese nh: montagne (montanha), champagne</td></tr>
+          <tr><td><span class="fr">ill, -il</span></td><td>the glide [j], like the i in praia. After a consonant, ill = [ij]: fille ("fiy"), famille. After a vowel, -il / -ill = [j]: travail, soleil, travailler. Exceptions: ville, mille, tranquille = [il].</td></tr>
+          <tr><td><span class="fr">c / ç</span></td><td>c is hard before a/o/u (café), soft before e/i (ceci). ç keeps it soft before a/o/u: garçon, ça, reçu — the Portuguese ç.</td></tr>
+          <tr><td><span class="fr">g / gu / ge</span></td><td>g is [ʒ] before e/i (genou, girafe — like PT gente); gu keeps it hard (guerre, guide — PT guerra); ge keeps it soft before a/o (mangeons).</td></tr>
+          <tr><td><span class="fr">s / ss</span></td><td>s between vowels = [z]: maison, rose (PT casa, rosa). ss = [s]: poisson (fish) vs poison (poison).</td></tr>
+          <tr><td><span class="fr">h, ph, qu</span></td><td>h always silent (l'homme, l'hôtel); ph = f (photo); qu = [k], almost never [kw]: quatre = "katr" (unlike PT quatro).</td></tr>
+        </table>
+      </div>
+      <div class="rule"><h4>Silent letters and liaison</h4>
+        <p>Final consonants are usually silent: peti<b>t</b>, gran<b>d</b>, tro<b>p</b>, beaucou<b>p</b>. Usually pronounced: c, r, f, l (sac, mer, neuf, sel) — but the r of -er verbs is silent (parler).</p>
+        <p><b>Liaison:</b> a silent final consonant is pronounced before a vowel: les‿amis [lezami], vous‿avez [vuzave], un‿enfant.</p>
+      </div>
+      <div class="pt-contrast"><span class="lab">le pont · European Portuguese already does liaison</span>
+        You say os‿amigos with a z sound linking the s to the vowel. French les‿amis is the same reflex. And ch, nh/gn, ç and intervocalic s work just like in Portuguese.</div>
+    `,
+    drills:[
+      {type:'choice',q:'"gn" in "montagne" is the Portuguese →',opts:['nh','gn'],a:'nh'},
+      {type:'choice',q:'"ch" in "chose" sounds like the ch in →',opts:['chá','Cristo'],a:'chá'},
+      {type:'type',q:'rapaz → gar_on (missing letter)',a:'ç'},
+      {type:'choice',q:'Which word has a [z] sound?',opts:['poison','poisson'],a:'poison'},
+      {type:'choice',q:'The t in "petit" is →',opts:['silent','pronounced'],a:'silent'},
+      {type:'choice',q:'"les amis" sounds like →',opts:['lé-z-ami','lé-ami'],a:'lé-z-ami'},
+      {type:'choice',q:'"fille" ends with the sound of →',opts:['the i in praia','the lh in filho'],a:'the i in praia'},
+      {type:'type',q:'nós comemos → nous man__ons (missing letters)',a:'ge'}
+    ]
   }
 ];
 
@@ -1214,7 +1531,34 @@ const VERBS=[
   {id:'trouver',inf:'trouver',pt:'encontrar',pres:['trouve','trouves','trouve','trouvons','trouvez','trouvent'],nousPres:'trouvons',futStem:'trouver',pp:'trouvé',aux:'avoir'},
   {id:'valoir',inf:'valoir',pt:'valer',pres:['vaux','vaux','vaut','valons','valez','valent'],nousPres:'valons',futStem:'vaudr',pp:'valu',aux:'avoir',subj:['vaille','vailles','vaille','valions','valiez','vaillent']},
   {id:'falloir',inf:'falloir',pt:'ser preciso / ter de',pres:['','','faut','','',''],nousPres:'',futStem:'faudr',pp:'fallu',aux:'avoir',impersonal:true,impIl:'fallait',subj:['','','faille','','','']},
-  {id:'pleuvoir',inf:'pleuvoir',pt:'chover',pres:['','','pleut','','',''],nousPres:'',futStem:'pleuvr',pp:'plu',aux:'avoir',impersonal:true,impIl:'pleuvait',subj:['','','pleuve','','','']}
+  {id:'pleuvoir',inf:'pleuvoir',pt:'chover',pres:['','','pleut','','',''],nousPres:'',futStem:'pleuvr',pp:'plu',aux:'avoir',impersonal:true,impIl:'pleuvait',subj:['','','pleuve','','','']},
+  {id:'envoyer',inf:'envoyer',pt:'enviar',pres:['envoie','envoies','envoie','envoyons','envoyez','envoient'],nousPres:'envoyons',futStem:'enverr',pp:'envoyé',aux:'avoir'},
+  {id:'recevoir',inf:'recevoir',pt:'receber',pres:['reçois','reçois','reçoit','recevons','recevez','reçoivent'],nousPres:'recevons',futStem:'recevr',pp:'reçu',aux:'avoir'},
+  {id:'mourir',inf:'mourir',pt:'morrer',pres:['meurs','meurs','meurt','mourons','mourez','meurent'],nousPres:'mourons',futStem:'mourr',pp:'mort',aux:'être'},
+  {id:'naitre',inf:'naître',pt:'nascer',pres:['nais','nais','naît','naissons','naissez','naissent'],nousPres:'naissons',futStem:'naîtr',pp:'né',aux:'être'},
+  {id:'tenir',inf:'tenir',pt:'segurar / ter',pres:['tiens','tiens','tient','tenons','tenez','tiennent'],nousPres:'tenons',futStem:'tiendr',pp:'tenu',aux:'avoir'},
+  {id:'devenir',inf:'devenir',pt:'tornar-se',pres:['deviens','deviens','devient','devenons','devenez','deviennent'],nousPres:'devenons',futStem:'deviendr',pp:'devenu',aux:'être'},
+  {id:'revenir',inf:'revenir',pt:'voltar',pres:['reviens','reviens','revient','revenons','revenez','reviennent'],nousPres:'revenons',futStem:'reviendr',pp:'revenu',aux:'être'},
+  {id:'croire',inf:'croire',pt:'acreditar / crer',pres:['crois','crois','croit','croyons','croyez','croient'],nousPres:'croyons',futStem:'croir',pp:'cru',aux:'avoir'},
+  {id:'vivre',inf:'vivre',pt:'viver',pres:['vis','vis','vit','vivons','vivez','vivent'],nousPres:'vivons',futStem:'vivr',pp:'vécu',aux:'avoir'},
+  {id:'arriver',inf:'arriver',pt:'chegar',pres:['arrive','arrives','arrive','arrivons','arrivez','arrivent'],nousPres:'arrivons',futStem:'arriver',pp:'arrivé',aux:'être'},
+  {id:'tomber',inf:'tomber',pt:'cair',pres:['tombe','tombes','tombe','tombons','tombez','tombent'],nousPres:'tombons',futStem:'tomber',pp:'tombé',aux:'être'},
+  {id:'monter',inf:'monter',pt:'subir',pres:['monte','montes','monte','montons','montez','montent'],nousPres:'montons',futStem:'monter',pp:'monté',aux:'être'},
+  {id:'descendre',inf:'descendre',pt:'descer',pres:['descends','descends','descend','descendons','descendez','descendent'],nousPres:'descendons',futStem:'descendr',pp:'descendu',aux:'être'},
+  {id:'retourner',inf:'retourner',pt:'regressar / voltar',pres:['retourne','retournes','retourne','retournons','retournez','retournent'],nousPres:'retournons',futStem:'retourner',pp:'retourné',aux:'être'},
+  {id:'commencer',inf:'commencer',pt:'começar',pres:['commence','commences','commence','commençons','commencez','commencent'],nousPres:'commençons',futStem:'commencer',pp:'commencé',aux:'avoir'},
+  {id:'preferer',inf:'préférer',pt:'preferir',pres:['préfère','préfères','préfère','préférons','préférez','préfèrent'],nousPres:'préférons',futStem:'préférer',pp:'préféré',aux:'avoir'},
+  {id:'esperer',inf:'espérer',pt:'esperar (ter esperança)',pres:['espère','espères','espère','espérons','espérez','espèrent'],nousPres:'espérons',futStem:'espérer',pp:'espéré',aux:'avoir'},
+  {id:'jeter',inf:'jeter',pt:'deitar fora / atirar',pres:['jette','jettes','jette','jetons','jetez','jettent'],nousPres:'jetons',futStem:'jetter',pp:'jeté',aux:'avoir'},
+  {id:'essayer',inf:'essayer',pt:'tentar / experimentar',pres:['essaie','essaies','essaie','essayons','essayez','essaient'],nousPres:'essayons',futStem:'essaier',pp:'essayé',aux:'avoir'},
+  {id:'reussir',inf:'réussir',pt:'conseguir / ter êxito',pres:['réussis','réussis','réussit','réussissons','réussissez','réussissent'],nousPres:'réussissons',futStem:'réussir',pp:'réussi',aux:'avoir'},
+  {id:'grandir',inf:'grandir',pt:'crescer',pres:['grandis','grandis','grandit','grandissons','grandissez','grandissent'],nousPres:'grandissons',futStem:'grandir',pp:'grandi',aux:'avoir'},
+  {id:'apprendre',inf:'apprendre',pt:'aprender',pres:['apprends','apprends','apprend','apprenons','apprenez','apprennent'],nousPres:'apprenons',futStem:'apprendr',pp:'appris',aux:'avoir'},
+  {id:'offrir',inf:'offrir',pt:'oferecer',pres:['offre','offres','offre','offrons','offrez','offrent'],nousPres:'offrons',futStem:'offrir',pp:'offert',aux:'avoir'},
+  {id:'conduire',inf:'conduire',pt:'conduzir',pres:['conduis','conduis','conduit','conduisons','conduisez','conduisent'],nousPres:'conduisons',futStem:'conduir',pp:'conduit',aux:'avoir'},
+  {id:'construire',inf:'construire',pt:'construir',pres:['construis','construis','construit','construisons','construisez','construisent'],nousPres:'construisons',futStem:'construir',pp:'construit',aux:'avoir'},
+  {id:'suivre',inf:'suivre',pt:'seguir',pres:['suis','suis','suit','suivons','suivez','suivent'],nousPres:'suivons',futStem:'suivr',pp:'suivi',aux:'avoir'},
+  {id:'servir',inf:'servir',pt:'servir',pres:['sers','sers','sert','servons','servez','servent'],nousPres:'servons',futStem:'servir',pp:'servi',aux:'avoir'}
 ];
 const PRON=['je','tu','il/elle','nous','vous','ils/elles'];
 const TENSES=[
@@ -1273,7 +1617,7 @@ function conj(V,tense){
 }
 
 /* ---------------- state ---------------- */
-let S={v:1,lastStudied:null,streak:0,lessons:{},srs:{},conj:{},stats:{reviews:0,correct:0}};
+let S={v:1,lastStudied:null,streak:0,lessons:{},srs:{},conj:{},ex:{},stats:{reviews:0,correct:0}};
 const BOX_DAYS=[0,1,3,7,21]; // days until next review for box 1..5 (index = box-1)
 const DAY=86400000;
 
@@ -1305,6 +1649,7 @@ tabs.addEventListener('click',e=>{
   if(v==='lessons')renderLessonList();
   if(v==='vocab')startVocab();
   if(v==='conj')initConj();
+  if(v==='ex')renderExList();
   if(v==='atelier')initAtelier();
 });
 
@@ -1394,32 +1739,32 @@ function runDrills(L){
     const q=L.drills[i];
     let body=`<div class="q"><span class="cue">[${i+1}/${L.drills.length}]</span> ${q.q}</div>`;
     if(q.type==='choice'){
-      body+=`<div class="opts">${q.opts.map(o=>`<button class="opt" data-o="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('')}</div><div class="verdict" id="vd"></div>`;
+      body+=`<div class="opts">${q.opts.map(o=>`<button class="opt" data-o="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('')}</div><div class="verdict" id="lvd"></div>`;
       area.innerHTML=body;
       area.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
         const ok=b.dataset.o===q.a;
         area.querySelectorAll('.opt').forEach(x=>{x.style.pointerEvents='none';if(x.dataset.o===q.a)x.classList.add('right');});
         if(!ok)b.classList.add('wrong');
         if(ok)correct++;
-        document.getElementById('vd').innerHTML=`<span class="${ok?'ok':'no'}">${ok?'Correct.':'Non — c\'est «'+q.a+'».'}</span>`;
+        document.getElementById('lvd').innerHTML=`<span class="${ok?'ok':'no'}">${ok?'Correct.':'Non — c\'est «'+q.a+'».'}</span>`;
         setTimeout(()=>{i++;show();},ok?700:1500);
       });
     } else {
-      body+=`<input class="txt" id="tin" autocomplete="off" placeholder="tapez en français…"><div class="btnrow"><button class="btn" id="chk">Check</button><div class="verdict" id="vd"></div></div>`;
+      body+=`<input class="txt" id="ltin" autocomplete="off" placeholder="tapez en français…"><div class="btnrow"><button class="btn" id="lchk">Check</button><div class="verdict" id="lvd"></div></div>`;
       area.innerHTML=body;
-      const inp=document.getElementById('tin');inp.focus();
+      const inp=document.getElementById('ltin');inp.focus();
       function check(){
         const ua=norm(inp.value),ta=norm(q.a);
         let ok=ua===ta, soft=!ok&&stripAcc(ua)===stripAcc(ta);
         inp.style.pointerEvents='none';
         if(ok||soft)correct++;
-        document.getElementById('vd').innerHTML= ok?`<span class="ok">Correct.</span>`
+        document.getElementById('lvd').innerHTML= ok?`<span class="ok">Correct.</span>`
           : soft?`<span class="warn">Right word — mind the accents: «${q.a}»</span>`
           : `<span class="no">Non — «${q.a}»</span>`;
-        document.getElementById('chk').disabled=true;
+        document.getElementById('lchk').disabled=true;
         setTimeout(()=>{i++;show();},(ok)?700:1500);
       }
-      document.getElementById('chk').onclick=check;
+      document.getElementById('lchk').onclick=check;
       inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
     }
   }
@@ -1557,9 +1902,9 @@ function renderConj(vid){
   else if(tense==='passe') note=`<p class="sub" style="font-size:12px;margin-top:10px">Auxiliary: <b>${V.aux}</b>${V.aux==='être'?' — the participle agrees with the subject: add -s for plural (nous/vous/ils), -e for feminine.':''}</p>`;
   stage.innerHTML=`
     <div class="panel">
-      <div style="font-family:var(--mono);color:var(--muted);font-size:13px">${qp}${V.inf} · ${V.pt} · ${tlabel.toLowerCase()}</div>
+      <div style="font-family:var(--mono);color:var(--muted);font-size:13px">${V.inf} · ${V.pt} · ${tlabel.toLowerCase()}</div>
       <div class="conj-grid" id="cg">
-        ${rows.map(i=>`<div class="pn">${qp}${PRON[i]}</div><input data-i="${i}" autocomplete="off" placeholder="…">`).join('')}
+        ${rows.map(i=>`<div class="pn">${qp?(/^il/.test(PRON[i])?"qu'":'que '):''}${PRON[i]}</div><input data-i="${i}" autocomplete="off" placeholder="…">`).join('')}
       </div>
       ${note}
       <div class="btnrow"><button class="btn" id="cChk">Check all</button><button class="btn ghost" id="cSol">Show solution</button><div class="verdict" id="cVd"></div></div>
@@ -1599,10 +1944,425 @@ function renderConj(vid){
 /* ---------------- reset ---------------- */
 document.getElementById('resetBtn').onclick=async()=>{
   if(confirm('Erase all progress on this device?')){
-    S={v:1,lastStudied:new Date().toDateString(),streak:1,lessons:{},srs:{},conj:{},stats:{reviews:0,correct:0}};
+    S={v:1,lastStudied:new Date().toDateString(),streak:1,lessons:{},srs:{},conj:{},ex:{},stats:{reviews:0,correct:0}};
     await saveState();renderHome();renderLessonList();
   }
 };
+
+/* ---------------- EXERCICES data ---------------- */
+const EXERCISES=[
+  {id:'pres1',group:'Conjugaison',title:'Présent — verbes en -er',sub:'regular 1st group',ref:'L4',items:[
+    {q:'Tu ___ très bien portugais. (parler)',a:'parles'},
+    {q:'Nous ___ un film ce soir. (regarder)',a:'regardons'},
+    {q:'Ils ___ au tennis le dimanche. (jouer)',a:'jouent',why:'ils -ent is silent: jouent sounds like joue.'},
+    {q:'Elle ___ le café sans sucre. (aimer)',a:'aime'},
+    {q:'Je ___ dans une banque. (travailler)',a:'travaille'},
+    {q:'Vous ___ la radio le matin ? (écouter)',a:'écoutez'},
+    {q:'On ___ le français ensemble. (étudier)',a:'étudie',why:'on takes the il form.'},
+    {q:'Mes parents ___ à Lisbonne. (habiter)',a:'habitent'},
+    {q:'Tu ___ tes clés ? (chercher)',a:'cherches'},
+    {q:'Nous ___ à Genève en mars. (arriver)',a:'arrivons'},
+    {q:'Il ___ ses amis à dîner. (inviter)',a:'invite'},
+    {q:"J'___ le chocolat noir. (adorer)",a:'adore',why:"je becomes j' before a vowel."},
+    {q:'Elles ___ souvent le train. (rater)',a:'ratent'},
+    {q:'Vous ___ trop vite ! (parler)',a:'parlez'}
+  ]},
+  {id:'pres2',group:'Conjugaison',title:'Présent — verbes en -er qui changent',sub:'mangeons, achète, appelle, paie',ref:'L25',items:[
+    {q:'Nous ___ à la cantine. (manger)',a:'mangeons',why:'the e keeps the g soft before o.'},
+    {q:'Nous ___ à 8 heures. (commencer)',a:'commençons',why:'ç keeps the c soft before o — exactly like PT começo.'},
+    {q:'Tu ___ par carte ? (payer)',a:['paies','payes'],why:'-yer: y → i before a silent e (paye is also accepted for payer).'},
+    {q:'Il ___ du pain. (acheter)',a:'achète',why:'e → è where the ending is silent.'},
+    {q:'Elles ___ le thé. (préférer)',a:'préfèrent',why:'é → è where the ending is silent; nous préférons keeps é.'},
+    {q:'Vous ___ les papiers à la poubelle ? (jeter)',a:'jetez',why:'vous keeps the infinitive spelling: no double t.'},
+    {q:"Je m'___ Renato. (appeler)",a:'appelle',why:'double l where the ending is silent.'},
+    {q:'Tu te ___ tôt ? (lever)',a:'lèves'},
+    {q:'Il ___ une chemise bleue. (essayer)',a:['essaie','essaye']},
+    {q:'Nous ___ un message. (envoyer)',a:'envoyons',why:'nous keeps the y.'},
+    {q:"J'___ que tu vas bien. (espérer)",a:'espère'},
+    {q:'Ils ___ souvent pour le travail. (voyager)',a:'voyagent',why:'the extra e only appears before o/a: nous voyageons.'},
+    {q:'Nous ___ beaucoup. (voyager)',a:'voyageons'},
+    {q:'Ils ___ leurs amis. (appeler)',a:'appellent'},
+    {q:'Je ___ la cuisine le samedi. (nettoyer)',a:'nettoie',why:'nettoyer only takes i: je nettoie (never "nettoye").'}
+  ]},
+  {id:'pres3',group:'Conjugaison',title:'Présent — 2e et 3e groupes',sub:'finir, prendre, venir, vouloir…',ref:'L24',items:[
+    {q:'Je ___ mes devoirs. (finir)',a:'finis'},
+    {q:'Tu ___ le menu ? (choisir)',a:'choisis'},
+    {q:'Nous ___ à la question. (réfléchir)',a:'réfléchissons',why:'2nd group: -iss- in the plural.'},
+    {q:'Elles ___ trop vite ! (grandir)',a:'grandissent'},
+    {q:'Il ___ le métro. (prendre)',a:'prend',why:'-dre verbs keep the d: il prend.'},
+    {q:'Vous ___ ce soir ? (venir)',a:'venez'},
+    {q:'Ils ___ toujours la vérité. (dire)',a:'disent'},
+    {q:'Je ___ partir à 18h. (devoir)',a:'dois'},
+    {q:'Tu ___ un café ? (vouloir)',a:'veux'},
+    {q:'On ___ regarder un film ? (pouvoir)',a:'peut'},
+    {q:'Nous ___ la réponse. (savoir)',a:'savons'},
+    {q:'Elles ___ souvent le soir. (sortir)',a:'sortent'},
+    {q:'Vous ___ une carte postale ? (écrire)',a:'écrivez',why:'écrire has a second stem: écriv-.'},
+    {q:'Tu ___ une lettre ? (recevoir)',a:'reçois',why:'ç before o keeps the s sound.'},
+    {q:'Ils ___ en Suisse. (vivre)',a:'vivent'},
+    {q:"J'___ la fenêtre. (ouvrir)",a:'ouvre',why:'ouvrir conjugates like an -er verb in the present.'}
+  ]},
+  {id:'pcavoir',group:'Conjugaison',title:'Passé composé — avec avoir',sub:'auxiliary + participle (type both words)',ref:'L26',items:[
+    {q:"Hier, j'___ un bon film. (voir)",a:'ai vu'},
+    {q:'Nous ___ des frites à midi. (manger)',a:'avons mangé'},
+    {q:'Tu ___ le professeur ? (comprendre)',a:'as compris'},
+    {q:'Elle ___ sa veste. (prendre)',a:'a pris'},
+    {q:'Ils ___ le bon choix. (faire)',a:'ont fait'},
+    {q:'Vous ___ votre travail ? (finir)',a:'avez fini'},
+    {q:"J'___ un cadeau à ma sœur. (offrir)",a:'ai offert'},
+    {q:'Il ___ mal à la tête. (avoir)',a:'a eu'},
+    {q:"Tu ___ ta voiture l'année dernière. (vendre)",a:'as vendu'},
+    {q:'Elle ___ une lettre à sa mère. (écrire)',a:'a écrit'},
+    {q:'Il ___ toute la nuit. (pleuvoir)',a:'a plu'},
+    {q:"Vous ___ assez d'eau ? (boire)",a:'avez bu'},
+    {q:"J'___ la vérité. (dire)",a:'ai dit'},
+    {q:'On ___ partir plus tôt. (vouloir)',a:'a voulu'},
+    {q:'Nous ___ le journal ce matin. (lire)',a:'avons lu'}
+  ]},
+  {id:'pcetre',group:'Conjugaison',title:'Passé composé — être et accord',sub:'agree with the subject',ref:'L13',items:[
+    {q:'Sarah ___ dimanche. (arriver)',a:'est arrivée',why:'être → the participle agrees: Sarah is feminine.'},
+    {q:'Ils ___ au Maroc. (partir)',a:'sont partis'},
+    {q:'Elle ___ à la boulangerie. (aller)',a:'est allée'},
+    {q:'Nous (masc.) ___ en avance. (rentrer)',a:'sommes rentrés'},
+    {q:'Il ___ le 20 juillet 1987. (naître)',a:'est né'},
+    {q:"Elles ___ de l'aéroport à 20h. (partir)",a:'sont parties'},
+    {q:'Je (fém.) ___ dans la rue. (tomber)',a:'suis tombée'},
+    {q:'Ils se ___ tôt ce matin. (réveiller)',a:'sont réveillés',why:'every pronominal verb takes être.'},
+    {q:"Elle s'___ à 7 heures. (lever)",a:'est levée'},
+    {q:"Vous (plur.) ___ de l'école ? (revenir)",a:['êtes revenus','êtes revenues']},
+    {q:'Paul ___ dans le bus. (monter)',a:'est monté'},
+    {q:'Nous nous ___ en 2023. (marier)',a:['sommes mariés','sommes mariées']},
+    {q:'Le vieux chat ___ hier. (mourir)',a:'est mort'},
+    {q:'Elle ___ médecin. (devenir)',a:'est devenue'}
+  ]},
+  {id:'pcmix',group:'Conjugaison',title:'Passé composé — avoir ou être ?',sub:'choose the auxiliary yourself',ref:'L13',items:[
+    {q:"J'___ le film d'hier soir. (adorer)",a:'ai adoré'},
+    {q:"Tu t'___ trop tard ce matin. (lever)",a:['es levé','es levée']},
+    {q:'Jean ___ à Marseille en 1956. (naître)',a:'est né'},
+    {q:'Il ___ de la chaise. (tomber)',a:'est tombé'},
+    {q:'Nous (masc.) ___ à Venise. (aller)',a:'sommes allés'},
+    {q:"Elles ___ à la piscine tout l'après-midi. (rester)",a:'sont restées'},
+    {q:'Ils ___ prendre le train à temps. (pouvoir)',a:'ont pu'},
+    {q:'Le téléphone ___ à 10h. (sonner)',a:'a sonné'},
+    {q:'Elle ___ partie.',opts:['est','a'],a:'est'},
+    {q:'Nous ___ mangé.',opts:['avons','sommes'],a:'avons'},
+    {q:'Ils se ___ couchés tard.',opts:['sont','ont'],a:'sont',why:'pronominal → être, always.'},
+    {q:"J'ai ___ ma clé. (perdre)",opts:['perdu','perdé'],a:'perdu'},
+    {q:'Elle ___ un gâteau. (faire)',a:'a fait'},
+    {q:'Vous (plur.) ___ quand ? (arriver)',a:['êtes arrivés','êtes arrivées']}
+  ]},
+  {id:'imppc',group:'Conjugaison',title:'Imparfait ou passé composé ?',sub:'background vs single event',ref:'L14',items:[
+    {q:"Quand j'___ petit, j'habitais à Porto. (être)",a:'étais'},
+    {q:'Il ___ quand je suis sorti. (pleuvoir)',a:'pleuvait',why:'background: it was raining (chovia).'},
+    {q:"Hier, j'___ Marie au marché. (rencontrer)",a:'ai rencontré',why:'one completed event (encontrei).'},
+    {q:'Avant, nous ___ au tennis tous les samedis. (jouer)',a:'jouions',why:'habit in the past = imparfait (jogávamos).'},
+    {q:'Je regardais la télé quand le téléphone ___. (sonner)',a:'a sonné'},
+    {q:'Background, description, habit →',opts:['imparfait','passé composé'],a:'imparfait'},
+    {q:'Soudain, il ___.',opts:['est tombé','tombait'],a:'est tombé',why:'soudain marks a single event.'},
+    {q:'Elle ___ fatiguée, alors elle est rentrée. (être)',a:'était'},
+    {q:'Tous les étés, ils ___ en Algarve. (aller)',a:'allaient'},
+    {q:'Il ___ beau, le ciel était bleu. (faire)',a:'faisait'},
+    {q:'ontem comi um bolo →',opts:["Hier, j'ai mangé un gâteau.","Hier, je mangeais un gâteau."],a:"Hier, j'ai mangé un gâteau."},
+    {q:'quando era criança, comia muito →',opts:["Quand j'étais enfant, je mangeais beaucoup.","Quand j'ai été enfant, j'ai mangé beaucoup."],a:"Quand j'étais enfant, je mangeais beaucoup."},
+    {q:'En 2020, nous (masc.) ___ à Genève pour la première fois. (aller)',a:'sommes allés'},
+    {q:'Nous ___ au restaurant quand tu as appelé. (être)',a:'étions'}
+  ]},
+  {id:'futur',group:'Conjugaison',title:'Futur simple',sub:'regular and irregular stems',ref:'L17',items:[
+    {q:'La semaine prochaine, je ___ à Londres. (partir)',a:'partirai'},
+    {q:'Tu ___ un ticket au chauffeur. (acheter)',a:'achèteras'},
+    {q:'Nous ___ chez Malik. (manger)',a:'mangerons'},
+    {q:'Vous ___ les fenêtres en arrivant. (ouvrir)',a:'ouvrirez'},
+    {q:'Ils ___ visite à Manuel. (rendre)',a:'rendront',why:'-re verbs drop the final e: rendr-.'},
+    {q:"Je t'___ une carte postale. (envoyer)",a:'enverrai',why:'envoyer is irregular: enverr-.'},
+    {q:'Il ___ quand il pourra. (venir)',a:'viendra'},
+    {q:'Tu ___ au marché. (aller)',a:'iras'},
+    {q:'Il ___ prendre un parapluie. (falloir)',a:'faudra'},
+    {q:'Je ___ toute la vérité ! (savoir)',a:'saurai'},
+    {q:'Quand je ___ à Genève, je t’appellerai. (être)',a:'serai',why:'after quand with a future meaning, French uses the futur (PT: quando estiver).'},
+    {q:'Nous ___ une réponse demain. (recevoir)',a:'recevrons'},
+    {q:'Tu ___ raison, tu verras. (avoir)',a:'auras'},
+    {q:'Je ___ mon thé en partant. (payer)',a:['paierai','payerai']},
+    {q:'On se ___ ce week-end. (voir)',a:'verra'},
+    {q:'Elles ___ le marathon. (courir)',a:'courront',why:'courir has a double r: courr-.'}
+  ]},
+  {id:'sifutur',group:'Conjugaison',title:'Si + présent → futur',sub:'no future subjunctive in French',ref:'L27',items:[
+    {q:"Si tu m'___ un peu, je pourrai terminer. (aider)",a:'aides',why:'after si: présent (PT: se me ajudares).'},
+    {q:"Si tu m'aides, je ___ terminer. (pouvoir)",a:'pourrai'},
+    {q:"S'il ___ le faire, je le ferai. (falloir)",a:'faut'},
+    {q:'Si vous ___ plus de café, je vous en servirai. (vouloir)',a:'voulez'},
+    {q:"S'ils nous invitent, nous ne ___ pas. (refuser)",a:'refuserons'},
+    {q:'Tout ___ bien si tu suis mes conseils. (aller)',a:'ira'},
+    {q:'Si tout va bien, nous ___ dans une heure. (arriver)',a:'arriverons'},
+    {q:'Je ___ te chercher à la gare si tu veux. (venir)',a:'viendrai'},
+    {q:'se chover amanhã… →',opts:["S'il pleut demain…","S'il pleuvra demain…"],a:"S'il pleut demain…",why:'never futur after a conditional si.'},
+    {q:'quando chegares a Genebra, telefona-me →',opts:['Quand tu arriveras à Genève, appelle-moi.','Quand tu arriverais à Genève, appelle-moi.'],a:'Quand tu arriveras à Genève, appelle-moi.'},
+    {q:'Si elle ___ le train, elle sera en retard. (rater)',a:'rate'},
+    {q:'se ele vier →',opts:["s'il vient",'si il vient'],a:"s'il vient"},
+    {q:'Si nous ___ tôt, nous éviterons les bouchons. (partir)',a:'partons'},
+    {q:'Si tu ___ tes devoirs, tu pourras sortir. (finir)',a:'finis'}
+  ]},
+  {id:'subjforme',group:'Conjugaison',title:'Subjonctif — formation',sub:'regular and irregular forms',ref:'L23',items:[
+    {q:'Il faut que tu ___. (venir)',a:'viennes'},
+    {q:'Il faut que nous ___. (partir)',a:'partions'},
+    {q:'Je veux que vous ___ avant midi. (finir)',a:'finissiez'},
+    {q:'Il faut que je ___ le train. (prendre)',a:'prenne'},
+    {q:'Il faut que nous ___ le train. (prendre)',a:'prenions',why:'nous/vous use the nous stem: pren-.'},
+    {q:"Je veux qu'il ___ heureux. (être)",a:'soit'},
+    {q:'Il faut que tu ___ de la patience. (avoir)',a:'aies'},
+    {q:"Il faut que j'___ à la banque. (aller)",a:'aille'},
+    {q:'Je veux que vous ___ attention. (faire)',a:'fassiez'},
+    {q:"Il faut qu'il ___ la vérité. (savoir)",a:'sache'},
+    {q:"Bien qu'il ___ venir, il reste chez lui. (pouvoir)",a:'puisse'},
+    {q:"Il faut que nous ___ à l'heure. (être)",a:'soyons'},
+    {q:"Je ne crois pas qu'il ___ demain. (pleuvoir)",a:'pleuve'},
+    {q:"Il faut qu'ils ___ de l'eau. (boire)",a:'boivent'},
+    {q:"Il faut que nous ___ de l'eau. (boire)",a:'buvions'},
+    {q:'Je répète pour que tu ___. (comprendre)',a:'comprennes'}
+  ]},
+  {id:'subjind',group:'Conjugaison',title:'Subjonctif ou indicatif ?',sub:'triggers, conjunctions, traps',ref:'L30',items:[
+    {q:"Je pense qu'il ___ là.",opts:['est','soit'],a:'est',why:'affirmative opinion → indicative.'},
+    {q:"Je ne pense pas qu'il ___ là.",opts:['soit','est'],a:'soit',why:'negative opinion → subjunctive (PT: não acho que esteja).'},
+    {q:'Il faut que tu ___.',opts:['viennes','viens'],a:'viennes'},
+    {q:"Parce qu'il ___ malade, il reste à la maison.",opts:['est','soit'],a:'est',why:'parce que states a fact → indicative.'},
+    {q:"Bien qu'il ___ malade, il travaille.",opts:['soit','est'],a:'soit'},
+    {q:"J'espère que tu ___ bien.",opts:['vas','ailles'],a:'vas',why:'espérer takes the indicative — unlike PT espero que vás.'},
+    {q:'Pendant que tu ___ les courses, je cuisine. (faire)',opts:['fais','fasses'],a:'fais'},
+    {q:'Avant que tu ___, appelle-moi. (partir)',opts:['partes','pars'],a:'partes'},
+    {q:"Après qu'il ___ parti, on a mangé.",opts:['est','soit'],a:'est',why:'après que takes the indicative in standard grammar.'},
+    {q:"C'est le meilleur film que j'___ vu.",opts:['aie','ai'],a:'aie',why:'superlative → subjunctive (PT keeps the indicative here).'},
+    {q:'Je suis content que tu ___ là.',opts:['sois','es'],a:'sois'},
+    {q:"Je sais qu'il ___ raison.",opts:['a','ait'],a:'a',why:'savoir = certainty → indicative.'},
+    {q:"À moins qu'il ___ un imprévu, il viendra.",opts:['ait','a'],a:'ait'},
+    {q:'Puisque tu ___ là, aide-moi.',opts:['es','sois'],a:'es'},
+    {q:'quero sair →',opts:['Je veux partir.','Je veux que je parte.'],a:'Je veux partir.',why:'same subject → infinitive, no que.'}
+  ]},
+  {id:'pronoms',group:'Grammaire',title:'Pronoms COD / COI',sub:'le, la, les, lui, leur, à lui…',ref:'L28',items:[
+    {q:'Vous connaissez Martine ? Oui, je ___ connais.',a:'la'},
+    {q:'Tu regardes le match ? Oui, je ___ regarde.',a:'le'},
+    {q:"Mes clés ? Je ___ ai laissées à l'hôtel.",a:'les'},
+    {q:'Tu téléphones à ta mère ? Oui, je ___ téléphone.',a:'lui',why:'téléphoner à → lui (PT: telefono-lhe).'},
+    {q:'Tu écris à tes amis ? Oui, je ___ écris.',a:'leur'},
+    {q:'Tu attends Pablo ? Oui, je ___ attends.',a:"l'",why:'attendre is direct (PT esperar POR alguém).'},
+    {q:'Elle parle à son père ? Non, elle ne ___ parle pas.',a:'lui'},
+    {q:'Tu as vu le film ? Oui, je ___ ai vu.',a:"l'"},
+    {q:'Il ressemble à sa grand-mère ? Oui, il ___ ressemble.',a:'lui'},
+    {q:'Tu penses à tes amis ? Oui, je pense ___.',a:'à eux',why:'penser à + stressed pronoun: à lui, à elle, à eux.'},
+    {q:'Elle donne des conseils à ses enfants ? Oui, elle ___ donne des conseils.',a:'leur'},
+    {q:"Tu as trouvé ton sac ? Non, je ne ___ ai pas trouvé.",a:"l'"},
+    {q:'Il obéit à ses parents ? Oui, il ___ obéit.',a:'leur'},
+    {q:'Tu invites tes collègues ? Oui, je ___ invite.',a:'les'},
+    {q:'Tu regardes ta fille ? Oui, je ___ regarde.',a:'la',why:'regarder is direct (PT olhar PARA alguém).'}
+  ]},
+  {id:'pluriel',group:'Grammaire',title:'Pluriel des noms',sub:'-s, -x, -aux',ref:'L29',items:[
+    {q:'un oiseau → des ___',a:'oiseaux'},
+    {q:'un feu → des ___',a:'feux'},
+    {q:'un pneu → des ___',a:'pneus',why:'pneu and bleu are the -eu exceptions: + s.'},
+    {q:'un journal → des ___',a:'journaux',why:'-al → -aux (PT -al → -ais: jornais).'},
+    {q:'un festival → des ___',a:'festivals'},
+    {q:'un bijou → des ___',a:'bijoux',why:'one of the seven -ou + x.'},
+    {q:'un clou → des ___',a:'clous'},
+    {q:'un chou → des ___',a:'choux'},
+    {q:'un travail → des ___',a:'travaux'},
+    {q:'un détail → des ___',a:'détails'},
+    {q:'un animal → des ___',a:'animaux'},
+    {q:'un chapeau → des ___',a:'chapeaux'},
+    {q:'un bal → des ___',a:'bals'},
+    {q:'un pays → des ___',a:'pays',why:'already ends in -s: no change.'},
+    {q:'un œil → des ___',a:'yeux'},
+    {q:'un hôpital → des ___',a:'hôpitaux'},
+    {q:'un cheveu → des ___',a:'cheveux'},
+    {q:'un genou → des ___',a:'genoux'}
+  ]},
+  {id:'articles',group:'Grammaire',title:'Articles, partitifs et genre',sub:'le/la, du/de la/des, de after negation',ref:'L9',items:[
+    {q:'___ problème',opts:['le','la'],a:'le',why:'-ème words are masculine, like PT o problema.'},
+    {q:'___ mer',opts:['la','le'],a:'la',why:'gender flips: o mar → la mer.'},
+    {q:'___ voyage',opts:['le','la'],a:'le',why:'gender flips: a viagem → le voyage.'},
+    {q:'Je bois ___ eau.',a:["de l'",'de l']},
+    {q:'Je mange ___ pain.',a:'du',why:'PT has no article here (como pão); French needs du.'},
+    {q:'Je ne mange pas ___ viande.',a:'de',why:'after a negation, du/de la/des → de.'},
+    {q:'Elle achète ___ pommes.',a:'des'},
+    {q:'Il y a ___ fromage dans le frigo.',a:'du'},
+    {q:"Je n'ai pas ___ argent.",a:["d'",'d']},
+    {q:'___ voiture',opts:['une','un'],a:'une'},
+    {q:'Tu veux ___ café ?',a:'du'},
+    {q:'Nous avons ___ chance.',a:'de la'},
+    {q:"J'aime ___ chocolat. (in general)",a:'le',why:'after aimer/adorer/détester: le/la/les, not du.'},
+    {q:'___ année',opts:['une','un'],a:'une',why:'gender flips: o ano → une année.'}
+  ]},
+  {id:'preps',group:'Grammaire',title:'Prépositions : villes, pays, lieux',sub:'à, en, au, aux, chez, sous, sur',ref:'L19',items:[
+    {q:"J'habite ___ Genève.",a:'à',why:'city → à.'},
+    {q:'Genève est ___ Suisse.',a:'en',why:'feminine country → en.'},
+    {q:'Je viens ___ Portugal.',a:'du'},
+    {q:'Il travaille ___ Canada.',a:'au'},
+    {q:'Nous allons ___ États-Unis.',a:'aux'},
+    {q:'Elle est ___ France.',a:'en'},
+    {q:'Je suis ___ le médecin.',a:'chez',why:"chez = at someone's place (em casa de)."},
+    {q:'Le chat est ___ la table. (debaixo)',a:'sous'},
+    {q:'Le livre est ___ la table. (em cima)',a:'sur'},
+    {q:'La cuisine est à côté ___ salon.',a:'du',why:'de + le = du (PT de + o = do).'},
+    {q:'Il habite en face ___ la gare.',a:'de'},
+    {q:'Je rentre ___ moi.',a:'chez'},
+    {q:'Elle arrive ___ Lisbonne.',a:'de'},
+    {q:'Nous partons ___ Italie.',a:'en'}
+  ]},
+  {id:'negq',group:'Grammaire',title:'Négation et questions',sub:'ne…pas/jamais/rien/personne, question words',ref:'L5',items:[
+    {q:'não falo inglês →',opts:['Je ne parle pas anglais.','Je parle pas non anglais.'],a:'Je ne parle pas anglais.'},
+    {q:"Je ___ ai pas de voiture.",a:["n'",'n']},
+    {q:'Il ne travaille ___ le lundi.',a:'pas'},
+    {q:'nunca vou ao cinema →',opts:['Je ne vais jamais au cinéma.','Je vais ne jamais au cinéma.'],a:'Je ne vais jamais au cinéma.'},
+    {q:'não tenho nada →',opts:["Je n'ai rien.","Je n'ai pas rien."],a:"Je n'ai rien.",why:'rien replaces pas — never both.'},
+    {q:'não vejo ninguém →',opts:['Je ne vois personne.','Je ne vois pas personne.'],a:'Je ne vois personne.'},
+    {q:'já não fumo →',opts:['Je ne fume plus.','Je ne fume pas encore.'],a:'Je ne fume plus.'},
+    {q:'___ habites-tu ? (onde)',a:'où'},
+    {q:'___ coûte ce livre ? (quanto)',a:'combien'},
+    {q:'___ est-ce que tu pars ? (quando)',a:'quand'},
+    {q:'polite: "Fala francês?" →',opts:['Est-ce que vous parlez français ?','Vous parlez-vous français ?'],a:'Est-ce que vous parlez français ?'},
+    {q:'___ es-tu fatigué ? (porquê)',a:'pourquoi'},
+    {q:'não o vi →',opts:["Je ne l'ai pas vu.","Je l'ai pas ne vu."],a:"Je ne l'ai pas vu."},
+    {q:"Je n'ai pas ___ temps.",a:'de'}
+  ]},
+  {id:'posscomp',group:'Grammaire',title:'Possessifs et comparatifs',sub:'mon/ma/mes, plus/moins/aussi, meilleur/mieux',ref:'L18',items:[
+    {q:'___ père (o meu pai)',a:'mon'},
+    {q:'___ mère (a minha mãe)',a:'ma'},
+    {q:'___ amie (a minha amiga)',a:'mon',why:'feminine word starting with a vowel → mon.'},
+    {q:'___ parents (os meus pais)',a:'mes'},
+    {q:'___ voiture (o nosso carro)',a:'notre'},
+    {q:'___ enfants (os vossos filhos)',a:'vos'},
+    {q:'___ maison (a casa deles)',a:'leur'},
+    {q:'___ livre (o livro dela)',a:'son',why:'son/sa agrees with the thing owned, not the owner.'},
+    {q:'Paul est ___ grand que Marie. (mais)',a:'plus'},
+    {q:"Ce vin est ___ que l'autre. (melhor, adjective)",a:'meilleur'},
+    {q:'Il chante ___ que moi. (melhor, adverb)',a:'mieux'},
+    {q:'Elle est ___ rapide que lui. (tão)',a:'aussi'},
+    {q:'Ce livre est ___ intéressant que le film. (menos)',a:'moins'},
+    {q:"C'est le restaurant ___ cher de la ville. (o mais)",a:'le plus'}
+  ]},
+  {id:'sons',group:'Orthographe & sons',title:'Sons et orthographe',sub:'ç, gu, ph, nasals, silent letters',ref:'L32',items:[
+    {q:'rapaz → gar_on (missing letter)',a:'ç'},
+    {q:'nós começamos → nous commen_ons',a:'ç'},
+    {q:'"eau" sounds like →',opts:['ô','é-a-u'],a:'ô'},
+    {q:'the PT "u" sound in French: v__s (vocês)',a:'ou'},
+    {q:'Which word has a [z] sound?',opts:['rose','russe'],a:'rose',why:'s between two vowels = z, as in PT rosa.'},
+    {q:'"gn" in "champagne" is the PT →',opts:['nh','gn'],a:'nh'},
+    {q:'"qu" in "quatre" sounds like →',opts:['k','kw'],a:'k',why:'never kw — unlike PT quatro.'},
+    {q:'Same vowel sound as "vin":',opts:['pain','vent'],a:'pain'},
+    {q:'In "les amis", the s is →',opts:['pronounced z','silent'],a:'pronounced z',why:'liaison — like EP os‿amigos.'},
+    {q:'The d in "grand" is →',opts:['silent','pronounced'],a:'silent'},
+    {q:'guerra → ___erre (missing letters)',a:'gu'},
+    {q:'The h in "l\'homme" is →',opts:['silent','pronounced'],a:'silent'},
+    {q:'Which one is NOT nasal?',opts:['une','un'],a:'une'},
+    {q:'fotografia → __oto (missing letters)',a:'ph'}
+  ]}
+];
+
+/* ---------------- EXERCICES (practice sets by category) ---------------- */
+function exClean(s){
+  return norm(s).replace(/[.,;:!?«»"…]/g,'').replace(/'\s+/g,"'").replace(/\s+/g,' ').replace(/'$/,'').trim();
+}
+function exAnswers(it){return Array.isArray(it.a)?it.a:[it.a];}
+function exCheck(it,input){
+  const ua=exClean(input); if(!ua) return 'no';
+  const A=exAnswers(it).map(exClean);
+  if(A.includes(ua)) return 'ok';
+  if(A.map(stripAcc).includes(stripAcc(ua))) return 'soft';
+  return 'no';
+}
+function exShuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function exEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function renderExList(){
+  const stage=document.getElementById('exStage');
+  const ex=S.ex||{};
+  const groups=[...new Set(EXERCISES.map(e=>e.group))];
+  stage.innerHTML=groups.map(g=>`<h3 class="exgroup">${g}</h3><div class="lesson-list">${
+    EXERCISES.filter(e=>e.group===g).map(e=>{
+      const r=ex[e.id];
+      const badge=r?`best ${r.best}/${r.n}`:`${e.items.length} items`;
+      return `<div class="lrow" data-ex="${e.id}"><span class="lt">${e.title}<small>${e.sub}</small></span><span class="badge ${r&&r.best===r.n?'done':''}">${badge}</span></div>`;
+    }).join('')}</div>`).join('');
+  stage.querySelectorAll('.lrow').forEach(r=>r.onclick=()=>runExercise(r.dataset.ex));
+}
+function runExercise(id){
+  const E=EXERCISES.find(e=>e.id===id); if(!E){renderExList();return;}
+  const stage=document.getElementById('exStage');
+  const N=Math.min(10,E.items.length);
+  const items=exShuffle(E.items).slice(0,N);
+  let i=0,score=0,answered=false;
+  try{ if(stage.scrollIntoView) stage.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
+  function finish(){
+    S.ex=S.ex||{};
+    const prev=S.ex[id];
+    S.ex[id]={best:Math.max(score,prev?prev.best:0),last:score,n:N,plays:(prev?prev.plays:0)+1,date:todayKey()};
+    saveState();
+    const pct=score/N;
+    const cls=pct>=.8?'ok':pct>=.6?'warn':'no';
+    const msg=score===N?'Parfait.':pct>=.8?'Solide.':pct>=.6?'Presque — do another round.':'Review the lesson, then try again.';
+    stage.innerHTML=`<div class="panel">
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--bleu)">${E.group}</div>
+      <h2 class="section" style="margin-top:4px;font-size:21px">${E.title}</h2>
+      <div class="verdict ${cls}" style="font-size:16px;margin-top:12px">${score}/${N} — ${msg}</div>
+      <div class="btnrow"><button class="btn" id="exAgain">New round</button>${E.ref?'<button class="btn ghost" id="exLesson">Open the lesson</button>':''}<button class="btn ghost" id="exBack">← All sets</button></div>
+    </div>`;
+    document.getElementById('exAgain').onclick=()=>runExercise(id);
+    document.getElementById('exBack').onclick=renderExList;
+    const lb=document.getElementById('exLesson');
+    if(lb) lb.onclick=()=>{document.querySelector('nav.tabs button[data-v="lessons"]').click();openLesson(E.ref);};
+  }
+  function show(){
+    if(i>=N){finish();return;}
+    answered=false;
+    const it=items[i];
+    const isChoice=Array.isArray(it.opts);
+    const pct=Math.round(100*i/N);
+    let body=`<div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <div style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--bleu)">${E.title}</div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--muted)">${i+1}/${N} · score ${score}</div>
+      </div>
+      <div class="progressbar" style="margin:10px 0 6px"><i style="width:${pct}%"></i></div>
+      <div class="q" style="font-size:17px">${exEsc(it.q)}</div>`;
+    if(isChoice){
+      const opts=exShuffle(it.opts);
+      body+=`<div class="opts">${opts.map(o=>`<button class="opt" data-o="${exEsc(o)}">${exEsc(o)}</button>`).join('')}</div>`;
+    } else {
+      body+=`<input class="txt" id="exIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the missing words…">`;
+    }
+    body+=`<div class="verdict" id="exVd"></div><div class="why" id="exWhy"></div>
+      <div class="btnrow" id="exRow">${isChoice?'':'<button class="btn" id="exChk">Check</button><button class="btn ghost" id="exSkip">Show answer</button>'}</div>
+    </div>`;
+    stage.innerHTML=body;
+    function reveal(state){
+      answered=true;
+      if(state==='ok'||state==='soft') score++;
+      const ans=exAnswers(it);
+      const vd=document.getElementById('exVd');
+      vd.className='verdict '+(state==='ok'?'ok':state==='soft'?'warn':'no');
+      vd.textContent=state==='ok'?'Correct.':state==='soft'?`Right word — mind the accents: ${ans[0]}`:`Non → ${ans.join(' / ')}`;
+      if(it.why) document.getElementById('exWhy').textContent=it.why;
+      const row=document.getElementById('exRow');
+      row.innerHTML=`<button class="btn" id="exNext">${i+1<N?'Next →':'See score'}</button>`;
+      const nx=document.getElementById('exNext');
+      nx.onclick=()=>{i++;show();};
+      nx.focus();
+    }
+    if(isChoice){
+      stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+        if(answered) return;
+        const pick=b.dataset.o;
+        stage.querySelectorAll('.opt').forEach(x=>{x.style.pointerEvents='none';if(x.dataset.o===it.a)x.classList.add('right');});
+        const ok=pick===it.a;
+        if(!ok) b.classList.add('wrong');
+        reveal(ok?'ok':'no');
+      });
+    } else {
+      const inp=document.getElementById('exIn'); inp.focus();
+      const check=()=>{ if(answered) return; inp.readOnly=true; reveal(exCheck(it,inp.value)); };
+      document.getElementById('exChk').onclick=check;
+      document.getElementById('exSkip').onclick=()=>{ if(answered) return; inp.readOnly=true; reveal('no'); };
+      inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); if(!answered) check(); else {i++;show();} } });
+    }
+  }
+  show();
+}
 
 /* ---------------- TODAY (daily plan, composed fresh each day) ---------------- */
 function daySeed(){const d=new Date();return (d.getFullYear()*372)+(d.getMonth()*31)+d.getDate();}
@@ -1616,12 +2376,14 @@ function renderToday(){
   const next=LESSONS.find(l=>!(S.lessons[l.id]&&S.lessons[l.id].done))||LESSONS[LESSONS.length-1];
   const nextDone=S.lessons[next.id]&&S.lessons[next.id].done;
   const verb=VERBS[daySeed()%VERBS.length];
+  const exo=EXERCISES[daySeed()%EXERCISES.length];
   const lessonsDone=Object.values(S.lessons).filter(l=>l.done).length;
   document.getElementById('todayDate').textContent=frDate();
   document.getElementById('todayStreak').textContent=S.streak;
   document.getElementById('todayProg').textContent=`${lessonsDone}/${LESSONS.length}`;
   document.getElementById('todayPlan').innerHTML=`
     <button class="cta" data-go="atelier"><div class="ch">Leçon du jour →</div><div class="cs">Themed translation set, rotates daily · free</div></button>
+    <button class="cta" data-go="ex"><div class="ch">Exercice du jour : ${exo.title} →</div><div class="cs">10 questions · ${exo.group} · rotates daily</div></button>
     <button class="cta" data-go="vocab"><div class="ch">Réviser ${due} mot${due===1?'':'s'} →</div><div class="cs">Spaced-repetition cards due today · free</div></button>
     <button class="cta" data-go="lessons"><div class="ch">${nextDone?'Revoir':'Nouvelle leçon'} : ${next.title} →</div><div class="cs">${nextDone?'Backbone complete — review or use the Atelier':'Next rung on the grammar ladder · free'}</div></button>
     <button class="cta" data-go="conj"><div class="ch">Verbe du jour : ${verb.inf} →</div><div class="cs">${verb.pt} · rotates daily · free</div></button>`;
@@ -1629,6 +2391,7 @@ function renderToday(){
     c.onclick=()=>{
       document.querySelector(`nav.tabs button[data-v="${c.dataset.go}"]`).click();
       if(c.dataset.go==='conj'){const sel=document.getElementById('verbSel');if(sel){sel.value=verb.id;renderConj(verb.id);}}
+      if(c.dataset.go==='ex'){runExercise(exo.id);}
     };
   });
   updateBadges();
@@ -1731,6 +2494,38 @@ const LOCAL_ATELIER=[
     {pt:"Na segunda-feira trabalho.",fr:"Lundi, je travaille.",hint:"no article with days"},
     {pt:"À noite leio um livro.",fr:"Le soir, je lis un livre.",hint:""},
     {pt:"Deito-me às onze.",fr:"Je me couche à onze heures.",hint:"reflexive"}
+  ]},
+  {focus:"Hier — raconter sa journée (passé composé)",items:[
+    {pt:"Ontem tomei o pequeno-almoço às oito.",fr:"Hier, j'ai pris le petit-déjeuner à huit heures.",hint:"prendre → pris"},
+    {pt:"Telefonei ao meu irmão.",fr:"J'ai téléphoné à mon frère.",hint:"avoir"},
+    {pt:"Fizemos as compras no supermercado.",fr:"Nous avons fait les courses au supermarché.",hint:"faire → fait"},
+    {pt:"Almocei com um cliente.",fr:"J'ai déjeuné avec un client.",hint:"déjeuner = almoçar"},
+    {pt:"Comprámos um presente para a Ana.",fr:"Nous avons acheté un cadeau pour Ana.",hint:""},
+    {pt:"À noite, vimos um filme.",fr:"Le soir, nous avons vu un film.",hint:"voir → vu"}
+  ]},
+  {focus:"Mes projets — le futur",items:[
+    {pt:"Para o ano, mudarei para Genebra.",fr:"L'année prochaine, je déménagerai à Genève.",hint:"futur simple"},
+    {pt:"Vou procurar um apartamento.",fr:"Je vais chercher un appartement.",hint:"futur proche"},
+    {pt:"Aprenderei francês todos os dias.",fr:"J'apprendrai le français tous les jours.",hint:"apprendr-"},
+    {pt:"Se tiver tempo, visitarei o museu.",fr:"Si j'ai le temps, je visiterai le musée.",hint:"si + présent"},
+    {pt:"Quando chegar, telefono-te.",fr:"Quand j'arriverai, je t'appellerai.",hint:"quand + futur"},
+    {pt:"Seremos felizes lá.",fr:"Nous serons heureux là-bas.",hint:"être → ser-"}
+  ]},
+  {focus:"Il faut que… — le subjonctif au quotidien",items:[
+    {pt:"É preciso que eu vá ao banco.",fr:"Il faut que j'aille à la banque.",hint:"aller → aille"},
+    {pt:"Quero que venhas jantar.",fr:"Je veux que tu viennes dîner.",hint:"venir → viennes"},
+    {pt:"Não acho que ele saiba.",fr:"Je ne pense pas qu'il sache.",hint:"negative opinion"},
+    {pt:"Embora esteja frio, saímos.",fr:"Bien qu'il fasse froid, nous sortons.",hint:"bien que + subj."},
+    {pt:"Fala devagar para que eu perceba.",fr:"Parle lentement pour que je comprenne.",hint:"pour que"},
+    {pt:"Espero que estejas bem.",fr:"J'espère que tu vas bien.",hint:"espérer → indicative!"}
+  ]},
+  {focus:"Au téléphone — les pronoms",items:[
+    {pt:"Telefono-lhe amanhã.",fr:"Je lui téléphone demain.",hint:"téléphoner à → lui"},
+    {pt:"Conheço-a há dez anos.",fr:"Je la connais depuis dix ans.",hint:"depuis = há"},
+    {pt:"Não o vi.",fr:"Je ne l'ai pas vu.",hint:"ne + pronoun + aux + pas"},
+    {pt:"Penso muito nela.",fr:"Je pense beaucoup à elle.",hint:"penser à + elle"},
+    {pt:"Estou à tua espera.",fr:"Je t'attends.",hint:"attendre is direct"},
+    {pt:"Ajudo-os sempre.",fr:"Je les aide toujours.",hint:"aider is direct"}
   ]}
 ];
 function dayAtelierSet(){return LOCAL_ATELIER[daySeed()%LOCAL_ATELIER.length];}
@@ -1807,7 +2602,7 @@ let SB=null, USER=null;
 function showLogin(){document.getElementById('authGate').style.display='flex';document.querySelector('.wrap').style.display='none';}
 function showApp(){document.getElementById('authGate').style.display='none';document.querySelector('.wrap').style.display='block';}
 async function startApp(){
-  S={v:1,lastStudied:null,streak:0,lessons:{},srs:{},conj:{},stats:{reviews:0,correct:0}};
+  S={v:1,lastStudied:null,streak:0,lessons:{},srs:{},conj:{},ex:{},stats:{reviews:0,correct:0}};
   await loadState();
   renderToday(); renderHome();
   const ai=document.getElementById('acctInfo');

@@ -57,6 +57,7 @@ All content lives in `index.html` as plain arrays — edit, commit, push, Pages 
 - **Vocabulary:** the `DECK` array
 - **Verbs:** the `VERBS` array (the engine auto-builds all 5 tenses)
 - **Atelier sets:** the `LOCAL_ATELIER` array
+- **Exercise sets (Exercices tab):** the `EXERCISES` array — each set has `items` of `{q, a, why}` (typed) or `{q, opts, a, why}` (multiple choice); `a` can be a list of accepted answers
 
 Ask Claude in chat to generate the next batch in the exact array format and paste it in.
 
